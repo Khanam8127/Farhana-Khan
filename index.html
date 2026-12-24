@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
+<title>Farhana Khan — Labour Management</title>
+<style>
+:root{--bg:#f3f5f9;--panel:#fff;--ink:#172033;--muted:#718096;--line:#e7ebf2;--nav:#101827;--accent:#6d5dfc;--green:#159b72;--red:#df5262;--amber:#d18a22;--shadow:0 12px 35px rgba(22,34,55,.07)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+button,input,select{font:inherit}button{cursor:pointer;border:0;border-radius:11px;padding:10px 14px;font-weight:650}
+.app{min-height:100vh;display:grid;grid-template-columns:245px 1fr}.sidebar{background:var(--nav);color:#fff;padding:25px 17px;display:flex;flex-direction:column;gap:26px}.brand{font-size:21px;font-weight:850;letter-spacing:-.6px;padding:0 10px}.brand span{color:#a69cff}.subbrand{font-size:11px;color:#9aa6bb;font-weight:500;letter-spacing:1.3px;margin-top:3px}.nav{display:grid;gap:7px}.nav button{background:transparent;color:#aeb8ca;text-align:left;padding:12px 13px;display:flex;gap:12px;align-items:center}.nav button.active,.nav button:hover{background:#252f43;color:#fff}.nav .ico{width:21px;text-align:center}.side-note{margin-top:auto;border:1px solid #303b50;border-radius:14px;padding:14px;color:#aeb8ca;font-size:12px}.side-note b{color:#fff;display:block;margin-bottom:4px}
+main{padding:28px 32px;max-width:1500px;width:100%;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:25px}.eyebrow{font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:1px}.top h1{font-size:27px;letter-spacing:-.8px;margin:3px 0}.date-pill{background:#fff;border:1px solid var(--line);padding:10px 14px;border-radius:12px;color:#536078;font-weight:650}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin-bottom:20px}.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:17px;box-shadow:var(--shadow)}.card{padding:18px}.card-head{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;font-weight:650}.card-icon{width:34px;height:34px;border-radius:10px;background:#f0efff;display:grid;place-items:center}.metric{font-size:27px;font-weight:850;letter-spacing:-1px;margin:12px 0 2px}.hint{font-size:12px;color:var(--muted)}
+.panel{padding:20px;margin-bottom:18px}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}.panel h2{font-size:17px;margin:0;letter-spacing:-.3px}.muted{color:var(--muted)}.btn-primary{background:var(--accent);color:white}.btn-dark{background:#172033;color:#fff}.btn-light{background:#f0f2f8;color:#3b465b}.btn-danger{background:#fff0f1;color:var(--red)}.btn-small{padding:7px 10px;font-size:12px;border-radius:9px}.grid2{display:grid;grid-template-columns:1.3fr 1fr;gap:18px}.toolbar{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.field{display:grid;gap:6px;margin-bottom:12px}.field label{font-size:12px;color:#657188;font-weight:700}.field input,.field select,.toolbar input,.toolbar select{width:100%;padding:11px 12px;border:1px solid #dfe4ed;border-radius:10px;background:#fff;color:var(--ink);outline:none}.field input:focus,.field select:focus,.toolbar input:focus,.toolbar select:focus{border-color:var(--accent);box-shadow:0 0 0 3px #6d5dfc1a}.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}.full{grid-column:1/-1}
+table{width:100%;border-collapse:collapse}th{text-align:left;color:#8490a3;font-size:11px;text-transform:uppercase;letter-spacing:.7px;padding:11px 9px;border-bottom:1px solid var(--line)}td{padding:13px 9px;border-bottom:1px solid #eef1f5;font-size:13px}tr:last-child td{border-bottom:0}.empty{text-align:center;padding:30px;color:var(--muted)}.badge{display:inline-flex;padding:5px 9px;border-radius:30px;font-size:11px;font-weight:750}.present{background:#e6f7f1;color:#12815e}.absent{background:#fff0f1;color:#c54555}.half{background:#fff5df;color:#a66b10}.summaryline{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}.summaryline:last-child{border:0}.progress{height:8px;background:#edf0f5;border-radius:20px;overflow:hidden;margin-top:8px}.progress span{display:block;height:100%;background:var(--accent);border-radius:20px}.hidden{display:none!important}.notice{background:#f5f3ff;color:#5a4bd4;border-radius:11px;padding:11px 13px;font-size:12px;margin-bottom:14px}.actions{display:flex;gap:6px}.section{display:none}.section.active{display:block}.modal-back{position:fixed;inset:0;background:#11182780;display:grid;place-items:center;padding:15px;z-index:5}.modal{background:#fff;border-radius:18px;padding:22px;width:min(520px,100%);max-height:90vh;overflow:auto;box-shadow:0 25px 70px #0003}.modal h2{margin:0 0 18px}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:15px}.mobile-head{display:none}
+@media(max-width:900px){.app{grid-template-columns:1fr}.sidebar{padding:13px 14px;gap:12px}.brand{padding:0 4px}.subbrand,.side-note{display:none}.nav{display:flex;overflow:auto}.nav button{white-space:nowrap;padding:9px 11px;font-size:12px}.nav .ico{display:none}main{padding:20px 14px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:1fr}}
+@media(max-width:520px){.top{align-items:flex-start;flex-direction:column}.top h1{font-size:23px}.date-pill{font-size:12px}.cards{gap:9px}.card{padding:13px}.metric{font-size:23px}.panel{padding:14px;overflow-x:auto}.formgrid{grid-template-columns:1fr}.full{grid-column:auto}table{min-width:560px}.toolbar>*{flex:1 1 130px}}
+@media print{.sidebar,.no-print,button{display:none!important}.app{display:block}main{padding:0;max-width:none}.panel,.card{box-shadow:none;break-inside:avoid}.section{display:none!important}.section.active{display:block!important}body{background:#fff}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="brand">Farhana<span> Khan</span><div class="subbrand">LABOUR MANAGEMENT</div></div>
+  <nav class="nav">
+    <button class="active" data-page="dashboard"><span class="ico">▦</span>Dashboard</button>
+    <button data-page="workers"><span class="ico">♙</span>Labour / Workers</button>
+    <button data-page="attendance"><span class="ico">✓</span>Attendance</button>
+    <button data-page="kharchi"><span class="ico">₹</span>Labour Kharchi</button>
+    <button data-page="reports"><span class="ico">▤</span>All Reports</button>
+  </nav>
+  <div class="side-note"><b>Simple. Clear. Organized.</b>Manage workers, daily attendance and labour expenses in one place.</div>
+</aside>
+<main>
+  <header class="top">
+    <div><div class="eyebrow">Labour management workspace</div><h1 id="pageTitle">Dashboard</h1><div class="muted" id="pageSub">Your workforce at a glance.</div></div>
+    <div class="date-pill" id="todayPill"></div>
+  </header>
+
+  <section class="section active" id="dashboard">
+    <div class="cards">
+      <div class="card"><div class="card-head">Total workers <span class="card-icon">♙</span></div><div class="metric" id="mWorkers">0</div><div class="hint">Registered workers</div></div>
+      <div class="card"><div class="card-head">Present today <span class="card-icon">✓</span></div><div class="metric" id="mPresent">0</div><div class="hint">Full + half day</div></div>
+      <div class="card"><div class="card-head">Today's kharchi <span class="card-icon">₹</span></div><div class="metric" id="mKharchi">₹0</div><div class="hint">Expenses recorded today</div></div>
+      <div class="card"><div class="card-head">This month <span class="card-icon">▤</span></div><div class="metric" id="mMonth">₹0</div><div class="hint">Total labour kharchi</div></div>
+    </div>
+    <div class="grid2">
+      <div class="panel"><div class="panel-head"><h2>Today's attendance</h2><button class="btn-light btn-small" onclick="showPage('attendance')">Manage attendance →</button></div><div id="dashAttendance"></div></div>
+      <div class="panel"><div class="panel-head"><h2>Recent kharchi</h2><button class="btn-light btn-small" onclick="showPage('kharchi')">View all →</button></div><div id="dashKharchi"></div></div>
+    </div>
+    <div class="panel"><div class="panel-head"><h2>Quick actions</h2></div><div class="toolbar"><button class="btn-primary" onclick="openWorker()">＋ Add worker</button><button class="btn-dark" onclick="showPage('attendance')">✓ Mark attendance</button><button class="btn-light" onclick="openExpense()">＋ Add kharchi</button><button class="btn-light" onclick="showPage('reports')">▤ View reports</button></div></div>
+  </section>
+
+  <section class="section" id="workers">
+    <div class="panel">
+      <div class="panel-head"><div><h2>Labour / Workers</h2><div class="hint">Add and manage your worker list.</div></div><button class="btn-primary" onclick="openWorker()">＋ Add worker</button></div>
+      <div class="toolbar" style="margin-bottom:13px"><input id="workerSearch" placeholder="Search name or phone…" oninput="renderWorkers()"></div>
+      <div id="workersTable"></div>
+    </div>
+  </section>
+
+  <section class="section" id="attendance">
+    <div class="panel">
+      <div class="panel-head"><div><h2>Daily attendance</h2><div class="hint">Mark present, absent or half day for each worker.</div></div><button class="btn-primary" onclick="saveAttendance()">Save attendance</button></div>
+      <div class="toolbar" style="margin-bottom:15px"><input type="date" id="attDate" onchange="renderAttendance()"><button class="btn-light btn-small" onclick="markAll('present')">All present</button><button class="btn-light btn-small" onclick="markAll('absent')">All absent</button></div>
+      <div class="notice">Attendance is saved on this device. You can change a worker's status and save again.</div>
+      <div id="attendanceTable"></div>
+    </div>
+  </section>
+
+  <section class="section" id="kharchi">
+    <div class="panel">
+      <div class="panel-head"><div><h2>Labour kharchi</h2><div class="hint">Record wages, advances and other labour expenses.</div></div><button class="btn-primary" onclick="openExpense()">＋ Add kharchi</button></div>
+      <div class="toolbar" style="margin-bottom:14px"><input type="date" id="expFrom"><input type="date" id="expTo"><select id="expType"><option value="">All types</option><option>Daily wage</option><option>Advance</option><option>Overtime</option><option>Other</option></select><button class="btn-light btn-small" onclick="renderExpenses()">Filter</button></div>
+      <div id="expensesTable"></div>
+    </div>
+  </section>
+
+  <section class="section" id="reports">
+    <div class="panel">
+      <div class="panel-head"><div><h2>All reports</h2><div class="hint">Attendance and expense summary for your selected period.</div></div><div class="toolbar no-print"><button class="btn-light btn-small" onclick="exportCSV()">Export CSV</button><button class="btn-dark btn-small" onclick="window.print()">Print report</button></div></div>
+      <div class="toolbar" style="margin-bottom:15px"><label class="hint">From <input type="date" id="repFrom"></label><label class="hint">To <input type="date" id="repTo"></label><button class="btn-primary btn-small" onclick="renderReports()">Generate report</button></div>
+      <div id="reportContent"></div>
+    </div>
+  </section>
+</main>
+</div>
+
+<div class="modal-back hidden" id="workerModal"><div class="modal">
+  <h2 id="workerModalTitle">Add worker</h2>
+  <form id="workerForm"><input type="hidden" id="workerId"><div class="formgrid">
+    <div class="field"><label>Worker name *</label><input id="wName" required placeholder="e.g. Ramesh Kumar"></div>
+    <div class="field"><label>Phone number</label><input id="wPhone" inputmode="tel" placeholder="Mobile number"></div>
+    <div class="field"><label>Daily wage (₹) *</label><input id="wRate" type="number" min="0" step="0.01" required placeholder="700"></div>
+    <div class="field"><label>Work / Role</label><input id="wRole" placeholder="Mason, helper, etc."></div>
+  </div><div class="modal-actions"><button type="button" class="btn-light" onclick="closeModal('workerModal')">Cancel</button><button class="btn-primary">Save worker</button></div></form>
+</div></div>
+
+<div class="modal-back hidden" id="expenseModal"><div class="modal">
+  <h2 id="expenseModalTitle">Add kharchi</h2>
+  <form id="expenseForm"><input type="hidden" id="expenseId"><div class="formgrid">
+    <div class="field"><label>Date *</label><input id="eDate" type="date" required></div>
+    <div class="field"><label>Worker *</label><select id="eWorker" required></select></div>
+    <div class="field"><label>Expense type</label><select id="eType"><option>Daily wage</option><option>Advance</option><option>Overtime</option><option>Other</option></select></div>
+    <div class="field"><label>Amount (₹) *</label><input id="eAmount" type="number" min="0.01" step="0.01" required placeholder="500"></div>
+    <div class="field full"><label>Note</label><input id="eNote" placeholder="Optional details"></div>
+  </div><div class="modal-actions"><button type="button" class="btn-light" onclick="closeModal('expenseModal')">Cancel</button><button class="btn-primary">Save kharchi</button></div></form>
+</div></div>
+
+<script>
+const KEY='labourpro_v1';
+let db=JSON.parse(localStorage.getItem(KEY)||'{"workers":[],"attendance":{},"expenses":[]}');
+let draftAttendance={};
+const $=id=>document.getElementById(id);
+const today=()=>new Date().toISOString().slice(0,10);
+const money=n=>'₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2});
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const worker=id=>db.workers.find(w=>w.id===id);
+function persist(){localStorage.setItem(KEY,JSON.stringify(db));renderAll()}
+function showPage(id){document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===id));const names={dashboard:['Dashboard','Your workforce at a glance.'],workers:['Labour / Workers','Keep your worker details up to date.'],attendance:['Attendance','Track daily worker attendance.'],kharchi:['Labour Kharchi','Record and review labour expenses.'],reports:['All Reports','Review attendance and expenses by date.']};$('pageTitle').textContent=names[id][0];$('pageSub').textContent=names[id][1];if(id==='attendance')renderAttendance();if(id==='workers')renderWorkers();if(id==='kharchi')renderExpenses();if(id==='reports')renderReports()}
+document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
+function closeModal(id){$(id).classList.add('hidden')}
+function openWorker(id){const w=id?worker(id):null;$('workerModalTitle').textContent=w?'Edit worker':'Add worker';$('workerId').value=w?.id||'';$('wName').value=w?.name||'';$('wPhone').value=w?.phone||'';$('wRate').value=w?.rate??'';$('wRole').value=w?.role||'';$('workerModal').classList.remove('hidden')}
+$('workerForm').addEventListener('submit',e=>{e.preventDefault();const id=$('workerId').value||crypto.randomUUID();const item={id,name:$('wName').value.trim(),phone:$('wPhone').value.trim(),rate:Number($('wRate').value),role:$('wRole').value.trim()};if(!item.name||item.rate<0)return;const i=db.workers.findIndex(w=>w.id===id);if(i>=0)db.workers[i]=item;else db.workers.push(item);closeModal('workerModal');persist()});
+function renderWorkers(){const q=($('workerSearch')?.value||'').toLowerCase();const list=db.workers.filter(w=>(w.name+' '+w.phone+' '+w.role).toLowerCase().includes(q));$('workersTable').innerHTML=list.length?`<table><thead><tr><th>Name</th><th>Phone</th><th>Role</th><th>Daily wage</th><th>Actions</th></tr></thead><tbody>${list.map(w=>`<tr><td><b>${esc(w.name)}</b></td><td>${esc(w.phone||'—')}</td><td>${esc(w.role||'—')}</td><td>${money(w.rate)}</td><td><div class="actions"><button class="btn-light btn-small" onclick="openWorker('${w.id}')">Edit</button><button class="btn-danger btn-small" onclick="deleteWorker('${w.id}')">Delete</button></div></td></tr>`).join('')}</tbody></table>`:'<div class="empty">No workers yet. Tap “Add worker” to get started.</div>'}
+function deleteWorker(id){if(!confirm('Delete this worker? Existing attendance and kharchi history will remain.'))return;db.workers=db.workers.filter(w=>w.id!==id);persist()}
+function renderAttendance(){const date=$('attDate').value||today();$('attDate').value=date;draftAttendance={...(db.attendance[date]||{})};$('attendanceTable').innerHTML=db.workers.length?`<table><thead><tr><th>Worker</th><th>Daily wage</th><th>Attendance status</th></tr></thead><tbody>${db.workers.map(w=>`<tr><td><b>${esc(w.name)}</b><div class="hint">${esc(w.role||'')}</div></td><td>${money(w.rate)}</td><td><select data-worker="${w.id}" onchange="draftAttendance['${w.id}']=this.value"><option value="present" ${(draftAttendance[w.id]||'present')==='present'?'selected':''}>Present (full day)</option><option value="half" ${draftAttendance[w.id]==='half'?'selected':''}>Half day</option><option value="absent" ${draftAttendance[w.id]==='absent'?'selected':''}>Absent</option></select></td></tr>`).join('')}</tbody></table>`:'<div class="empty">Add workers first to mark attendance.</div>'}
+function markAll(status){db.workers.forEach(w=>draftAttendance[w.id]=status);renderAttendance()}
+function saveAttendance(){const date=$('attDate').value||today();db.attendance[date]={...draftAttendance};persist();alert('Attendance saved for '+date)}
+function openExpense(id){if(!db.workers.length){alert('Please add a worker first.');showPage('workers');return}const x=id?db.expenses.find(e=>e.id===id):null;$('expenseModalTitle').textContent=x?'Edit kharchi':'Add kharchi';$('expenseId').value=x?.id||'';$('eDate').value=x?.date||today();$('eWorker').innerHTML=db.workers.map(w=>`<option value="${w.id}">${esc(w.name)}</option>`).join('');$('eWorker').value=x?.workerId||db.workers[0].id;$('eType').value=x?.type||'Daily wage';$('eAmount').value=x?.amount??'';$('eNote').value=x?.note||'';$('expenseModal').classList.remove('hidden')}
+$('expenseForm').addEventListener('submit',e=>{e.preventDefault();const id=$('expenseId').value||crypto.randomUUID();const item={id,date:$('eDate').value,workerId:$('eWorker').value,type:$('eType').value,amount:Number($('eAmount').value),note:$('eNote').value.trim()};if(!item.date||!item.workerId||item.amount<=0)return;const i=db.expenses.findIndex(x=>x.id===id);if(i>=0)db.expenses[i]=item;else db.expenses.push(item);closeModal('expenseModal');persist()});
+function renderExpenses(){const from=$('expFrom').value,to=$('expTo').value,type=$('expType').value;const list=db.expenses.filter(x=>(!from||x.date>=from)&&(!to||x.date<=to)&&(!type||x.type===type)).sort((a,b)=>b.date.localeCompare(a.date));const total=list.reduce((s,x)=>s+x.amount,0);$('expensesTable').innerHTML=`<div class="summaryline"><span class="muted">Filtered total</span><b>${money(total)}</b></div>`+(list.length?`<table><thead><tr><th>Date</th><th>Worker</th><th>Type</th><th>Note</th><th>Amount</th><th>Actions</th></tr></thead><tbody>${list.map(x=>`<tr><td>${x.date}</td><td>${esc(worker(x.workerId)?.name||'Deleted worker')}</td><td>${esc(x.type)}</td><td>${esc(x.note||'—')}</td><td><b>${money(x.amount)}</b></td><td><div class="actions"><button class="btn-light btn-small" onclick="openExpense('${x.id}')">Edit</button><button class="btn-danger btn-small" onclick="deleteExpense('${x.id}')">Delete</button></div></td></tr>`).join('')}</tbody></table>`:'<div class="empty">No kharchi entries in this date range.</div>')}
+function deleteExpense(id){if(!confirm('Delete this kharchi entry?'))return;db.expenses=db.expenses.filter(x=>x.id!==id);persist()}
+function renderDashboard(){const d=today(),month=d.slice(0,7),att=db.attendance[d]||{},present=Object.values(att).filter(x=>x==='present'||x==='half').length,todayExp=db.expenses.filter(x=>x.date===d).reduce((s,x)=>s+x.amount,0),monthExp=db.expenses.filter(x=>x.date.startsWith(month)).reduce((s,x)=>s+x.amount,0);$('mWorkers').textContent=db.workers.length;$('mPresent').textContent=present;$('mKharchi').textContent=money(todayExp);$('mMonth').textContent=money(monthExp);
+const rows=db.workers.map(w=>{const s=att[w.id]||'not marked';return `<div class="summaryline"><span>${esc(w.name)}</span><span class="badge ${s==='present'?'present':s==='half'?'half':s==='absent'?'absent':''}">${s==='not marked'?'Not marked':s==='half'?'Half day':s[0].toUpperCase()+s.slice(1)}</span></div>`}).join('');$('dashAttendance').innerHTML=rows||'<div class="empty">No workers added yet.</div>';
+const recent=[...db.expenses].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5);$('dashKharchi').innerHTML=recent.length?recent.map(x=>`<div class="summaryline"><span>${esc(worker(x.workerId)?.name||'Worker')}<div class="hint">${x.date} · ${esc(x.type)}</div></span><b>${money(x.amount)}</b></div>`).join(''):'<div class="empty">No expenses recorded yet.</div>'}
+function getReportData(){const from=$('repFrom').value,to=$('repTo').value;const expenses=db.expenses.filter(x=>(!from||x.date>=from)&&(!to||x.date<=to));const days=Object.entries(db.attendance).filter(([d])=>(!from||d>=from)&&(!to||d<=to));return {expenses,days}}
+function renderReports(){const {expenses,days}=getReportData(),total=expenses.reduce((s,x)=>s+x.amount,0),byWorker=db.workers.map(w=>{let full=0,half=0,abs=0;days.forEach(([d,a])=>{if(a[w.id]==='present')full++;else if(a[w.id]==='half')half++;else if(a[w.id]==='absent')abs++});const paid=expenses.filter(x=>x.workerId===w.id).reduce((s,x)=>s+x.amount,0);return {w,full,half,abs,paid}});$('reportContent').innerHTML=`<div class="cards"><div class="card"><div class="hint">Total kharchi</div><div class="metric">${money(total)}</div></div><div class="card"><div class="hint">Attendance days recorded</div><div class="metric">${days.length}</div></div><div class="card"><div class="hint">Workers</div><div class="metric">${db.workers.length}</div></div><div class="card"><div class="hint">Expense entries</div><div class="metric">${expenses.length}</div></div></div><h3 style="font-size:15px">Worker-wise summary</h3>${byWorker.length?`<table><thead><tr><th>Worker</th><th>Full days</th><th>Half days</th><th>Absent</th><th>Kharchi paid</th></tr></thead><tbody>${byWorker.map(x=>`<tr><td><b>${esc(x.w.name)}</b></td><td>${x.full}</td><td>${x.half}</td><td>${x.abs}</td><td>${money(x.paid)}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">No workers available.</div>'}<h3 style="font-size:15px;margin-top:24px">Expense breakdown</h3>${['Daily wage','Advance','Overtime','Other'].map(t=>{const v=expenses.filter(x=>x.type===t).reduce((s,x)=>s+x.amount,0);return `<div class="summaryline"><span>${t}</span><b>${money(v)}</b></div>`}).join('')}`}
+function exportCSV(){const {expenses,days}=getReportData();let rows=[['Report from',$('repFrom').value,'to',$('repTo').value],[],['Worker','Date','Type','Amount','Note']];expenses.forEach(x=>rows.push([worker(x.workerId)?.name||'Deleted worker',x.date,x.type,x.amount,x.note]));rows.push([],['Attendance date','Worker','Status']);days.forEach(([d,a])=>Object.entries(a).forEach(([id,s])=>rows.push([d,worker(id)?.name||'Deleted worker',s])));const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='labour-report.csv';a.click();URL.revokeObjectURL(url)}
+function renderAll(){renderDashboard();renderWorkers();if($('attendance').classList.contains('active'))renderAttendance();if($('kharchi').classList.contains('active'))renderExpenses();if($('reports').classList.contains('active'))renderReports()}
+$('todayPill').textContent=new Date().toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+$('attDate').value=today();$('eDate').value=today();$('expFrom').value=today().slice(0,8)+'01';$('expTo').value=today();$('repFrom').value=today().slice(0,8)+'01';$('repTo').value=today();
+renderAll();
+</script>
+</body>
+</html>
