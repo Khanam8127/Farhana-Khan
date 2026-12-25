@@ -29,6 +29,7 @@ table{width:100%;border-collapse:collapse}th{text-align:left;color:#8490a3;font-
     <button data-page="attendance"><span class="ico">✓</span>Attendance</button>
     <button data-page="kharchi"><span class="ico">₹</span>Labour Kharchi</button>
     <button data-page="reports"><span class="ico">▤</span>All Reports</button>
+    <button data-page="salary"><span class="ico">₹</span>Monthly Salary</button>
   </nav>
   <div class="side-note"><b>Simple. Clear. Organized.</b>Manage workers, daily attendance and labour expenses in one place.</div>
 </aside>
@@ -84,6 +85,15 @@ table{width:100%;border-collapse:collapse}th{text-align:left;color:#8490a3;font-
       <div id="reportContent"></div>
     </div>
   </section>
+
+  <section class="section" id="salary">
+    <div class="panel">
+      <div class="panel-head"><div><h2>Monthly Salary</h2><div class="hint">Salary is calculated from saved attendance and recorded kharchi payments.</div></div><div class="toolbar no-print"><button class="btn-dark btn-small" onclick="printSalary()">Download PDF / Print</button></div></div>
+      <div class="toolbar no-print" style="margin-bottom:15px"><label class="hint">Select month <input type="month" id="salaryMonth" onchange="renderSalary()"></label><button class="btn-primary btn-small" onclick="renderSalary()">Calculate salary</button></div>
+      <div class="notice">Calculation: Present = 1 day, Half day = 0.5 day, Absent / unmarked = 0. Payments include all saved kharchi entries for the selected month. A negative balance means extra payment.</div>
+      <div id="salaryContent"></div>
+    </div>
+  </section>
 </main>
 </div>
 
@@ -118,7 +128,7 @@ const money=n=>'₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const worker=id=>db.workers.find(w=>w.id===id);
 function persist(){localStorage.setItem(KEY,JSON.stringify(db));renderAll()}
-function showPage(id){document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===id));const names={dashboard:['Dashboard','Your workforce at a glance.'],workers:['Labour / Workers','Keep your worker details up to date.'],attendance:['Attendance','Track daily worker attendance.'],kharchi:['Labour Kharchi','Record and review labour expenses.'],reports:['All Reports','Review attendance and expenses by date.']};$('pageTitle').textContent=names[id][0];$('pageSub').textContent=names[id][1];if(id==='attendance')renderAttendance();if(id==='workers')renderWorkers();if(id==='kharchi')renderExpenses();if(id==='reports')renderReports()}
+function showPage(id){document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===id));const names={dashboard:['Dashboard','Your workforce at a glance.'],workers:['Labour / Workers','Keep your worker details up to date.'],attendance:['Attendance','Track daily worker attendance.'],kharchi:['Labour Kharchi','Record and review labour expenses.'],reports:['All Reports','Review attendance and expenses by date.'],salary:['Monthly Salary','Calculate monthly wages and outstanding balance.']};$('pageTitle').textContent=names[id][0];$('pageSub').textContent=names[id][1];if(id==='attendance')renderAttendance();if(id==='workers')renderWorkers();if(id==='kharchi')renderExpenses();if(id==='reports')renderReports();if(id==='salary')renderSalary()}
 document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
 function closeModal(id){$(id).classList.add('hidden')}
 function openWorker(id){const w=id?worker(id):null;$('workerModalTitle').textContent=w?'Edit worker':'Add worker';$('workerId').value=w?.id||'';$('wName').value=w?.name||'';$('wPhone').value=w?.phone||'';$('wRate').value=w?.rate??'';$('wRole').value=w?.role||'';$('workerModal').classList.remove('hidden')}
@@ -137,10 +147,28 @@ const rows=db.workers.map(w=>{const s=att[w.id]||'not marked';return `<div class
 const recent=[...db.expenses].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5);$('dashKharchi').innerHTML=recent.length?recent.map(x=>`<div class="summaryline"><span>${esc(worker(x.workerId)?.name||'Worker')}<div class="hint">${x.date} · ${esc(x.type)}</div></span><b>${money(x.amount)}</b></div>`).join(''):'<div class="empty">No expenses recorded yet.</div>'}
 function getReportData(){const from=$('repFrom').value,to=$('repTo').value;const expenses=db.expenses.filter(x=>(!from||x.date>=from)&&(!to||x.date<=to));const days=Object.entries(db.attendance).filter(([d])=>(!from||d>=from)&&(!to||d<=to));return {expenses,days}}
 function renderReports(){const {expenses,days}=getReportData(),total=expenses.reduce((s,x)=>s+x.amount,0),byWorker=db.workers.map(w=>{let full=0,half=0,abs=0;days.forEach(([d,a])=>{if(a[w.id]==='present')full++;else if(a[w.id]==='half')half++;else if(a[w.id]==='absent')abs++});const paid=expenses.filter(x=>x.workerId===w.id).reduce((s,x)=>s+x.amount,0);return {w,full,half,abs,paid}});$('reportContent').innerHTML=`<div class="cards"><div class="card"><div class="hint">Total kharchi</div><div class="metric">${money(total)}</div></div><div class="card"><div class="hint">Attendance days recorded</div><div class="metric">${days.length}</div></div><div class="card"><div class="hint">Workers</div><div class="metric">${db.workers.length}</div></div><div class="card"><div class="hint">Expense entries</div><div class="metric">${expenses.length}</div></div></div><h3 style="font-size:15px">Worker-wise summary</h3>${byWorker.length?`<table><thead><tr><th>Worker</th><th>Full days</th><th>Half days</th><th>Absent</th><th>Kharchi paid</th></tr></thead><tbody>${byWorker.map(x=>`<tr><td><b>${esc(x.w.name)}</b></td><td>${x.full}</td><td>${x.half}</td><td>${x.abs}</td><td>${money(x.paid)}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">No workers available.</div>'}<h3 style="font-size:15px;margin-top:24px">Expense breakdown</h3>${['Daily wage','Advance','Overtime','Other'].map(t=>{const v=expenses.filter(x=>x.type===t).reduce((s,x)=>s+x.amount,0);return `<div class="summaryline"><span>${t}</span><b>${money(v)}</b></div>`}).join('')}`}
+function salaryRows(){
+  const month=$('salaryMonth').value||today().slice(0,7);
+  const days=Object.entries(db.attendance).filter(([d])=>d.startsWith(month));
+  return db.workers.map(w=>{
+    let full=0,half=0,abs=0;
+    days.forEach(([d,a])=>{if(a[w.id]==='present')full++;else if(a[w.id]==='half')half++;else if(a[w.id]==='absent')abs++});
+    const units=full+half*0.5,earned=units*Number(w.rate||0);
+    const payments=db.expenses.filter(x=>x.workerId===w.id&&x.date.startsWith(month));
+    const paid=payments.reduce((sum,x)=>sum+Number(x.amount||0),0);
+    return {w,full,half,abs,units,earned,paid,balance:earned-paid};
+  });
+}
+function renderSalary(){
+  if(!$('salaryMonth').value)$('salaryMonth').value=today().slice(0,7);
+  const rows=salaryRows(),earned=rows.reduce((s,x)=>s+x.earned,0),paid=rows.reduce((s,x)=>s+x.paid,0),balance=earned-paid;
+  $('salaryContent').innerHTML=`<div class="cards"><div class="card"><div class="hint">Total salary earned</div><div class="metric">${money(earned)}</div></div><div class="card"><div class="hint">Total paid / kharchi</div><div class="metric">${money(paid)}</div></div><div class="card"><div class="hint">Balance payable</div><div class="metric">${money(balance)}</div></div><div class="card"><div class="hint">Workers</div><div class="metric">${rows.length}</div></div></div><h3 style="font-size:15px">Worker-wise monthly salary · ${esc($('salaryMonth').value)}</h3>${rows.length?`<table><thead><tr><th>Worker</th><th>Present</th><th>Half</th><th>Absent</th><th>Days counted</th><th>Earned</th><th>Paid</th><th>Balance</th></tr></thead><tbody>${rows.map(x=>`<tr><td><b>${esc(x.w.name)}</b><div class="hint">${money(x.w.rate)} / day</div></td><td>${x.full}</td><td>${x.half}</td><td>${x.abs}</td><td>${x.units.toLocaleString('en-IN')}</td><td>${money(x.earned)}</td><td>${money(x.paid)}</td><td><b>${money(x.balance)}</b></td></tr>`).join('')}</tbody></table>`:'<div class="empty">No workers added yet.</div>'}<div class="hint" style="margin-top:12px">Note: Salary uses each worker’s current daily wage. All kharchi types are treated as payments already made. Please verify figures before settling wages.</div>`;
+}
+function printSalary(){showPage('salary');renderSalary();setTimeout(()=>window.print(),150)}
 function exportCSV(){const {expenses,days}=getReportData();let rows=[['Report from',$('repFrom').value,'to',$('repTo').value],[],['Worker','Date','Type','Amount','Note']];expenses.forEach(x=>rows.push([worker(x.workerId)?.name||'Deleted worker',x.date,x.type,x.amount,x.note]));rows.push([],['Attendance date','Worker','Status']);days.forEach(([d,a])=>Object.entries(a).forEach(([id,s])=>rows.push([d,worker(id)?.name||'Deleted worker',s])));const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='labour-report.csv';a.click();URL.revokeObjectURL(url)}
 function renderAll(){renderDashboard();renderWorkers();if($('attendance').classList.contains('active'))renderAttendance();if($('kharchi').classList.contains('active'))renderExpenses();if($('reports').classList.contains('active'))renderReports()}
 $('todayPill').textContent=new Date().toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
-$('attDate').value=today();$('eDate').value=today();$('expFrom').value=today().slice(0,8)+'01';$('expTo').value=today();$('repFrom').value=today().slice(0,8)+'01';$('repTo').value=today();
+$('attDate').value=today();$('eDate').value=today();$('expFrom').value=today().slice(0,8)+'01';$('expTo').value=today();$('repFrom').value=today().slice(0,8)+'01';$('repTo').value=today();$('salaryMonth').value=today().slice(0,7);
 renderAll();
 </script>
 </body>
