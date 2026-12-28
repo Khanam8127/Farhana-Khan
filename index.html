@@ -274,15 +274,14 @@ function renderAdmin(){
  const dates=Object.keys(db.attendance||{}).sort((a,b)=>b.localeCompare(a));
  const sig=localStorage.getItem(SIGN_KEY);
  $('adminContent').innerHTML=`<div class="notice">Admin Panel. Har din ka approval alag hai. Approved date ke PDF par hi signature dikhega.</div>${isOwnerAdmin?`<div class="panel" style="padding:14px"><h3 style="margin-top:0">Admin Add / Remove</h3><div class="formgrid"><div class="field"><label>New Admin Email</label><input id="newAdminEmail" type="email" placeholder="admin@example.com"></div><div class="field"><label>Temporary Password (minimum 8 characters)</label><input id="newAdminPassword" type="password" placeholder="Set login password"></div></div><button class="btn-primary btn-small" onclick="manageAdminAction('add')">Add Admin</button><div class="hint" id="adminManageMsg" style="margin-top:9px">Sirf Owner Admin naye Admin add ya remove kar sakta hai.</div><div id="adminUsersList" class="hint" style="margin-top:12px">Admin list loading…</div></div>`:''}<div class="panel" style="padding:14px"><h3 style="margin-top:0">Create Worker Mobile Login</h3><div class="field"><label>Registered worker mobile number</label><input id="newWorkerPhone" type="tel" inputmode="numeric" maxlength="10" placeholder="10-digit mobile number"></div><div class="field"><label>Worker PIN (6 digits)</label><input id="newWorkerPin" type="password" inputmode="numeric" maxlength="6" placeholder="Set 6-digit PIN"></div><button class="btn-primary btn-small" onclick="createLoginUser()">Create Worker Login</button><div class="hint" id="createUserMsg">Pehle Labour / Workers mein mobile number register aur save karein. Admin worker login bana sakta hai.</div></div>
- <div class="panel" style="padding:14px"><h3 style="margin-top:0">Worker Login Manage</h3>
- <div class="notice">Login ko ek worker se doosre worker ko transfer karein. Attendance aur kharchi worker ke purane record mein safe rahenge.</div>
+ <div class="panel" style="padding:14px"><h3 style="margin-top:0">Worker Login Transfer</h3>
+ <div class="notice">Deleted worker ka login bhi mobile number se transfer kar sakte hain. Purana PIN same rahega. Attendance aur kharchi records apne purane worker record mein safe rahenge.</div>
  <div class="formgrid">
- <div class="field"><label>Login abhi kis worker ke paas hai?</label><select id="loginFromWorker"></select></div>
+ <div class="field"><label>Purane login ka mobile number</label><input id="loginSourcePhone" type="tel" inputmode="numeric" maxlength="10" placeholder="10-digit mobile number" value="9647938617"></div>
  <div class="field"><label>Login kisko dena hai?</label><select id="loginToWorker"></select></div>
- <div class="field"><label>Naya 6-digit PIN (optional)</label><input id="loginTransferPin" type="password" inputmode="numeric" maxlength="6" placeholder="Khali chhodein to PIN same rahega"></div>
  </div>
- <button class="btn-primary btn-small" onclick="transferWorkerLogin()">Transfer Worker Login</button>
- <div class="hint" id="workerLoginManageMsg" style="margin-top:9px">Transfer ke baad purane worker ka login band ho jayega. Owner Admin hi ye kar sakta hai.</div>
+ <button class="btn-primary btn-small" onclick="transferWorkerLogin()">Transfer Login to Selected Worker</button>
+ <div class="hint" id="workerLoginManageMsg" style="margin-top:9px">Purana PIN nahi badlega. Transfer se pehle confirmation aayega. Owner/Admin permission required.</div>
  </div><div class="hint" id="cloudStatus">Cloud connected</div>
  ${isOwnerAdmin?`<div class="panel" style="padding:14px"><div class="field"><label>Upload / change admin signature</label><input id="adminSignatureFile" type="file" accept="image/png,image/jpeg"></div>${sig?`<div class="hint">Signature is ready. <button class="btn-light btn-small" onclick="resetAdminSignature()">Restore saved signature</button></div>`:`<div class="hint">No signature uploaded.</div>`}</div>`:''}
  <h3 style="font-size:15px;margin-top:24px">Daily attendance approvals</h3>
@@ -297,27 +296,29 @@ async function loadAdminUsers(){if(!isOwnerAdmin||!adminUnlocked)return;const bo
 async function manageAdminAction(action,targetUserId='',label=''){if(!isOwnerAdmin||!adminUnlocked){alert('Sirf Owner Admin ye kaam kar sakta hai.');return}const msg=$('adminManageMsg');try{if(action==='add'){const email=$('newAdminEmail')?.value.trim().toLowerCase(),password=$('newAdminPassword')?.value||'';if(!email||!/^\S+@\S+\.\S+$/.test(email)){if(msg)msg.textContent='Sahi Admin email dalein.';return}if(password.length<8){if(msg)msg.textContent='Password kam se kam 8 characters ka hona chahiye.';return}if(msg)msg.textContent='Admin account ban raha hai…';await callAdminManager('add',{email,password});$('newAdminEmail').value='';$('newAdminPassword').value='';if(msg)msg.textContent='Admin successfully add ho gaya. Ab email aur password se login kar sakta hai.'}else{if(!confirm(`${label} ko Admin se remove karna hai? Uska login band ho jayega.`))return;if(msg)msg.textContent='Admin remove ho raha hai…';await callAdminManager('remove',{user_id:targetUserId});if(msg)msg.textContent='Admin successfully remove ho gaya.'}await loadAdminUsers()}catch(e){if(msg)msg.textContent='Error: '+e.message}}
 
 function renderWorkerLoginManager(){
- const from=$('loginFromWorker'),to=$('loginToWorker');if(!from||!to)return;
+ const to=$('loginToWorker');if(!to)return;
  const opts=db.workers.map(w=>`<option value="${esc(w.id)}">SL ${esc(w.slNo||'—')} — ${esc(w.name)}</option>`).join('');
- from.innerHTML='<option value="">Select worker</option>'+opts;
- to.innerHTML='<option value="">Select worker</option>'+opts;
+ to.innerHTML='<option value="">Select target worker</option>'+opts;
 }
 async function transferWorkerLogin(){
  if(!isAdmin||!adminUnlocked){alert('Admin login required.');return}
- const from_worker_id=$('loginFromWorker')?.value,to_worker_id=$('loginToWorker')?.value,pin=$('loginTransferPin')?.value||'',msg=$('workerLoginManageMsg');
- if(!from_worker_id||!to_worker_id||from_worker_id===to_worker_id){msg.textContent='Dono alag workers select karein.';return}
- if(pin&&!/^\\d{6}$/.test(pin)){msg.textContent='Naya PIN exactly 6 digits ka hona chahiye.';return}
- if(!confirm('Login selected worker ko transfer karna hai? Purane worker ka login band ho jayega. Attendance aur kharchi safe rahenge.'))return;
+ const source_phone=($('loginSourcePhone')?.value||'').replace(/\D/g,'').slice(-10);
+ const to_worker_id=$('loginToWorker')?.value||'';
+ const msg=$('workerLoginManageMsg');
+ if(!/^[6-9]\d{9}$/.test(source_phone)){msg.textContent='Purane login ka sahi 10-digit mobile number dalein.';return}
+ if(!to_worker_id){msg.textContent='Naya worker select karein.';return}
+ const target=db.workers.find(w=>w.id===to_worker_id);
+ const targetLabel=target?`SL ${target.slNo||'—'} — ${target.name}`:'selected worker';
+ if(!confirm(`Mobile ${source_phone} ka login ${targetLabel} ko transfer karna hai? Purana PIN same rahega. Attendance aur kharchi records delete nahi honge.`))return;
  msg.textContent='Login transfer ho raha hai…';
  try{
   const {data:{session}}=await sb.auth.getSession();if(!session)throw new Error('Admin session expired. Dobara login karein.');
-  const resp=await fetch(SUPABASE_URL+'/functions/v1/admin-manage-worker-login',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token,'apikey':SUPABASE_ANON_KEY},body:JSON.stringify({action:'transfer',from_worker_id,to_worker_id,pin})});
+  const resp=await fetch(SUPABASE_URL+'/functions/v1/admin-manage-worker-login',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token,'apikey':SUPABASE_ANON_KEY},body:JSON.stringify({action:'transfer_by_phone',source_phone,to_worker_id})});
   const result=await resp.json();if(!resp.ok)throw new Error(result.error||'Login transfer failed');
-  msg.textContent='Login successfully transfer ho gaya. Purane worker ka login ab uske record se juda nahi hai.';
-  $('loginTransferPin').value='';
- }catch(e){msg.textContent='Error: '+e.message+' (Edge Function admin-manage-worker-login deploy hona zaroori hai.)'}
+  msg.textContent=`Login successfully ${targetLabel} ko transfer ho gaya. Mobile aur purana PIN same hai.`;
+  $('loginSourcePhone').value='';
+ }catch(e){msg.textContent='Error: '+e.message+' (Updated Edge Function deploy karein.)'}
 }
-
 async function createLoginUser(){if(!isAdmin||!adminUnlocked){alert('Admin login required.');return}const phone=$('newWorkerPhone')?.value.trim().replace(/\D/g,'').slice(-10),pin=$('newWorkerPin')?.value||'';if(!/^[6-9]\d{9}$/.test(phone||'')){ $('createUserMsg').textContent='Valid 10-digit Indian mobile number dein.';return}if(!/^\d{6}$/.test(pin)){ $('createUserMsg').textContent='PIN exactly 6 digits ka hona chahiye.';return}$('createUserMsg').textContent='Creating worker login…';try{const {data:{session}}=await sb.auth.getSession();if(!session)throw new Error('Admin session expired. Dobara login karein.');const resp=await fetch(SUPABASE_URL+'/functions/v1/admin-create-user',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token,'apikey':SUPABASE_ANON_KEY},body:JSON.stringify({phone,pin})});const result=await resp.json();if(!resp.ok)throw new Error(result.error||'Account creation failed');$('createUserMsg').textContent='Worker login created successfully. Worker ab mobile number aur PIN se login kar sakta hai.';$('newWorkerPin').value=''}catch(e){$('createUserMsg').textContent='Error: '+e.message}}
 async function rejectDay(date){if(!isAdmin||!adminUnlocked){alert('Owner Admin login required.');return}const reason=prompt('Rejection reason likhein (required):');if(reason===null)return;if(!reason.trim()){alert('Reason zaroori hai.');return}const records=Object.entries(db.attendance[date]||{});if(!records.length){alert('Is date ki attendance nahi mili.');return}const rows=records.map(([worker_id])=>({worker_id,worker_name:worker(worker_id)?.name||'Worker',work_date:date,status:'rejected',reason:reason.trim(),approved_by:currentUser.id,updated_at:new Date().toISOString()}));const {error}=await sb.from('daily_approvals').upsert(rows,{onConflict:'worker_id,work_date'});if(error){alert('Reject save nahi hua: '+error.message);return}await loadDailyApprovals();renderAdmin();if(currentPdfKey)generateWorkerPdf()}
 function resetAdminSignature(){if(!isAdmin||!adminUnlocked)return;localStorage.setItem(SIGN_KEY,DEFAULT_SIGNATURE);renderAdmin()}
