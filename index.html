@@ -555,17 +555,33 @@ setTimeout(applyAppLanguage,0);
 })();
 
 
-// Monthly SL number history card. History is stored with the worker record in cloud app_data.
+// Monthly SL number history card. Tap any month to open that month's worker history.
 (function(){
  const original=window.renderWorkerPortal;
  if(typeof original!=='function')return;
- window.renderWorkerPortal=function(data){original(data);try{
+ function escHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+ function monthLabel(m){const [y,mo]=m.split('-');return new Date(Number(y),Number(mo)-1,1).toLocaleDateString('en-IN',{month:'long',year:'numeric'});}
+ function openMonth(m){
+  const d=window.workerPortalData||{},w=d.worker||{},history=w.slHistory||{},sl=history[m]||w.slNo||'—';
+  const picker=document.getElementById('wpOverviewMonth');if(picker){picker.value=m;if(typeof window.renderWorkerOverviewMonth==='function')window.renderWorkerOverviewMonth(m);}
+  const approvals=new Set((d.approvals||[]).filter(a=>a.status==='approved').map(a=>a.work_date));
+  const dates=Object.keys(d.attendance||{}).filter(date=>String(date).slice(0,7)===m&&approvals.has(date)).sort().reverse();
+  const body=document.getElementById('wpOverviewDetailBody'),title=document.getElementById('wpOverviewDetailTitle'),modal=document.getElementById('wpOverviewDetail');
+  if(!body||!title||!modal)return;
+  const rows=dates.map(date=>{const a=d.attendance[date],units=typeof window.attUnits==='function'?window.attUnits(a):a,ov=(d.overtime||{})[date],hrs=ov?(typeof window.overtimeHours==='function'?window.overtimeHours(ov):ov):0;return `<tr><td>${escHtml(date)}</td><td>${escHtml(units)} hazri</td><td>${escHtml(hrs?hrs+' hours':'—')}</td></tr>`;}).join('');
+  title.textContent='SL History — '+monthLabel(m);
+  body.innerHTML=`<div style="padding:10px 12px;background:#f1f5f9;border-radius:12px;margin:10px 0 14px;line-height:1.8"><div><b>Name:</b> ${escHtml(w.name||'—')}</div><div><b>Work:</b> ${escHtml(w.role||'—')}</div><div><b>SL Number:</b> <strong style="color:#9a6b08">${escHtml(sl)}</strong></div><div><b>Mobile:</b> ${escHtml(w.phone||w.mobile||'—')}</div><div><b>Month:</b> ${escHtml(monthLabel(m))}</div></div><h4>Approved Attendance History</h4>${rows?`<table><thead><tr><th>Date</th><th>Attendance</th><th>Overtime</th></tr></thead><tbody>${rows}</tbody></table>`:'<p>No approved attendance found for this month.</p>'}`;
+  modal.style.display='flex';
+ }
+ const oldRender=window.renderWorkerPortal;
+ window.renderWorkerPortal=function(data){oldRender(data);try{
+  window.workerPortalData=data;
   const root=document.getElementById('wpProfileCard'),w=data?.worker||{};if(!root)return;
-  let card=document.getElementById('wpSLHistoryCard');if(!card){card=document.createElement('div');card.id='wpSLHistoryCard';card.className='card';card.style.cssText='grid-column:1/-1!important;background:linear-gradient(135deg,#102b50,#245184)!important;color:#fff!important;border:1px solid #d4a33c!important;border-bottom:4px solid #d4a33c!important;border-radius:18px!important;padding:18px!important;margin-top:8px!important';root.appendChild(card);}
-  const history={...(w.slHistory||{})};const currentMonth=new Date().toISOString().slice(0,7);if(!history[currentMonth])history[currentMonth]=String(w.slNo||'—');
-  const months=Object.keys(history).sort().reverse();const fmt=m=>{const [y,mo]=m.split('-');return new Date(Number(y),Number(mo)-1,1).toLocaleDateString('en-IN',{month:'long',year:'numeric'});};
-  card.innerHTML='<div style="font-size:17px;font-weight:900;margin-bottom:10px">SL Number History</div><div style="font-size:12px;opacity:.8;margin-bottom:10px">Monthly saved SL number</div>'+months.map(m=>'<div style="display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid #ffffff30"><b>'+fmt(m)+'</b><strong style="color:#ffd978">'+String(history[m]).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))+'</strong></div>').join('');
-  card.dataset.detailBound='1';
+  let card=document.getElementById('wpSLHistoryCard');if(!card){card=document.createElement('div');card.id='wpSLHistoryCard';card.className='card';card.style.cssText='display:block!important;width:100%;box-sizing:border-box;background:linear-gradient(135deg,#102b50,#245184)!important;color:#fff!important;border:1px solid #d4a33c!important;border-bottom:4px solid #d4a33c!important;border-radius:18px!important;padding:18px!important;margin-top:12px!important';root.appendChild(card);}
+  const history={...(w.slHistory||{})};const now=new Date();const currentMonth=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');if(!history[currentMonth])history[currentMonth]=String(w.slNo||'—');
+  const months=Object.keys(history).filter(m=>/^\d{4}-\d{2}$/.test(m)).sort().reverse();
+  card.innerHTML='<div style="font-size:17px;font-weight:900;margin-bottom:6px">SL Number History</div><div style="font-size:12px;opacity:.85;margin-bottom:10px">Kisi bhi month par click karke us mahine ki details dekhein.</div>'+months.map(m=>`<button type="button" data-sl-month="${escHtml(m)}" style="display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;padding:12px 4px;border:0;border-top:1px solid #ffffff35;background:transparent;color:#fff;text-align:left;cursor:pointer"><b>${escHtml(monthLabel(m))}</b><span style="display:flex;align-items:center;gap:8px"><strong style="color:#ffd978">${escHtml(history[m])}</strong><span aria-hidden="true">›</span></span></button>`).join('')||'<div>No SL history available.</div>';
+  if(!card.dataset.monthClickBound){card.dataset.monthClickBound='1';card.addEventListener('click',e=>{const btn=e.target.closest('[data-sl-month]');if(btn)openMonth(btn.dataset.slMonth);});}
  }catch(e){console.error('SL history card:',e)}};
 })();
 
