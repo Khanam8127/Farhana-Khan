@@ -565,12 +565,24 @@ setTimeout(applyAppLanguage,0);
   const d=window.workerPortalData||{},w=d.worker||{},history=w.slHistory||{},sl=history[m]||w.slNo||'—';
   const picker=document.getElementById('wpOverviewMonth');if(picker){picker.value=m;if(typeof window.renderWorkerOverviewMonth==='function')window.renderWorkerOverviewMonth(m);}
   const approvals=new Set((d.approvals||[]).filter(a=>a.status==='approved').map(a=>a.work_date));
-  const dates=Object.keys(d.attendance||{}).filter(date=>String(date).slice(0,7)===m&&approvals.has(date)).sort().reverse();
+  const att=d.attendance||{},ot=d.overtime||{},expenses=(d.expenses||[]).filter(x=>String(x.date||'').slice(0,7)===m);
+  const dates=Object.keys(att).filter(date=>String(date).slice(0,7)===m&&approvals.has(date)).sort().reverse();
   const body=document.getElementById('wpOverviewDetailBody'),title=document.getElementById('wpOverviewDetailTitle'),modal=document.getElementById('wpOverviewDetail');
   if(!body||!title||!modal)return;
-  const rows=dates.map(date=>{const a=d.attendance[date],units=typeof window.attUnits==='function'?window.attUnits(a):a,ov=(d.overtime||{})[date],hrs=ov?(typeof window.overtimeHours==='function'?window.overtimeHours(ov):ov):0;return `<tr><td>${escHtml(date)}</td><td>${escHtml(units)} hazri</td><td>${escHtml(hrs?hrs+' hours':'—')}</td></tr>`;}).join('');
+  const getUnits=v=>typeof window.attUnits==='function'?window.attUnits(v):Number(v)||0;
+  const getHours=v=>typeof window.overtimeHours==='function'?window.overtimeHours(v):Number(v)||0;
+  const attendanceRows=dates.map(date=>{const v=att[date],u=getUnits(v),absent=String(v).toLowerCase()==='absent'||u===0;return `<tr><td>${escHtml(date)}</td><td>${escHtml(absent?'Absent':(u+' Hazri'))}</td></tr>`;}).join('');
+  const absentCount=dates.filter(date=>String(att[date]).toLowerCase()==='absent'||getUnits(att[date])===0).length;
+  const otRows=dates.map(date=>({date,hours:getHours(ot[date])})).filter(x=>x.hours>0).map(x=>`<tr><td>${escHtml(x.date)}</td><td>${escHtml(x.hours)} hours</td></tr>`).join('');
+  const advances=expenses.filter(x=>String(x.type||'').trim().toLowerCase()==='advance').sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  const advanceRows=advances.map(x=>`<tr><td>${escHtml(x.date)}</td><td>${escHtml(x.note||'Advance')}</td><td>${money(Number(x.amount||0))}</td></tr>`).join('');
+  const advanceTotal=advances.reduce((sum,x)=>sum+Number(x.amount||0),0);
   title.textContent='SL History — '+monthLabel(m);
-  body.innerHTML=`<div style="padding:10px 12px;background:#f1f5f9;border-radius:12px;margin:10px 0 14px;line-height:1.8"><div><b>Name:</b> ${escHtml(w.name||'—')}</div><div><b>Work:</b> ${escHtml(w.role||'—')}</div><div><b>SL Number:</b> <strong style="color:#9a6b08">${escHtml(sl)}</strong></div><div><b>Mobile:</b> ${escHtml(w.phone||w.mobile||'—')}</div><div><b>Month:</b> ${escHtml(monthLabel(m))}</div></div><h4>Approved Attendance History</h4>${rows?`<table><thead><tr><th>Date</th><th>Attendance</th><th>Overtime</th></tr></thead><tbody>${rows}</tbody></table>`:'<p>No approved attendance found for this month.</p>'}`;
+  body.innerHTML=`<div style="padding:10px 12px;background:#f1f5f9;border-radius:12px;margin:10px 0 14px;line-height:1.8"><div><b>Name:</b> ${escHtml(w.name||'—')}</div><div><b>Work:</b> ${escHtml(w.role||'—')}</div><div><b>SL Number:</b> <strong style="color:#9a6b08">${escHtml(sl)}</strong></div><div><b>Mobile:</b> ${escHtml(w.phone||w.mobile||'—')}</div><div><b>Month:</b> ${escHtml(monthLabel(m))}</div></div>
+  <h4>Attendance History (${dates.length} days)</h4>${attendanceRows?`<table><thead><tr><th>Date</th><th>Attendance</th></tr></thead><tbody>${attendanceRows}</tbody></table>`:'<p>No approved attendance records for this month.</p>'}
+  <h4>Absent (${absentCount} days)</h4><p>${absentCount?absentCount+' absent day(s) in this month.':'No approved absent records.'}</p>
+  <h4>Overtime History</h4>${otRows?`<table><thead><tr><th>Date</th><th>Overtime</th></tr></thead><tbody>${otRows}</tbody></table>`:'<p>No overtime records for this month.</p>'}
+  <h4>Advance History — Total ${money(advanceTotal)}</h4>${advanceRows?`<table><thead><tr><th>Date</th><th>Note</th><th>Amount</th></tr></thead><tbody>${advanceRows}</tbody></table>`:'<p>No advance records for this month.</p>'}`;
   modal.style.display='flex';
  }
  const oldRender=window.renderWorkerPortal;
