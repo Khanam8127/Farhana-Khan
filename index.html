@@ -4,6 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#101827">
+<meta name="description" content="Farhana Khan Labour Management — worker attendance, approvals and payments.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <title>Farhana Khan — Labour Management</title>
 <style>
@@ -760,6 +764,12 @@ setTimeout(applyAppLanguage,0);
   if(!card.dataset.monthClickBound){card.dataset.monthClickBound='1';card.addEventListener('click',e=>{const btn=e.target.closest('[data-sl-month]');if(btn)openMonth(btn.dataset.slMonth);});}
  }catch(e){console.error('SL history card:',e)}};
 })();
+</script>
+
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => { navigator.serviceWorker.register('./service-worker.js').catch(err => console.warn('PWA service worker:', err)); });
+}
 </script>
 </body>
 </html>
