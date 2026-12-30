@@ -545,38 +545,54 @@ async function saveAttendance(){
   const oldLabel=btn?.textContent;
   if(btn){btn.disabled=true;btn.textContent='Saving…'}
   try{
-    const workers=db.workers.filter(isWorkerActive);
-    const nextAttendance={};
+    const activeWorkers=db.workers.filter(isWorkerActive);
+    const previousAttendance={...(db.attendance?.[date]||{})};
+    const previousOvertime={...(db.overtime?.[date]||{})};
+    const nextAttendance={...previousAttendance};
+    const nextOvertime={...previousOvertime};
     const defaultIds=[];
-    workers.forEach(w=>{
-      const value=draftAttendance?.[w.id]??'';
-      if(value)nextAttendance[w.id]=value;else defaultIds.push(w.id);
+
+    // Apply changes only to active workers shown on screen. Closed workers' old history stays untouched.
+    activeWorkers.forEach(w=>{
+      const value=String(draftAttendance?.[w.id]??'').trim();
+      if(value){
+        nextAttendance[w.id]=value;
+        const ot=(window.draftOvertime||{})[w.id]??previousOvertime[w.id]??'0';
+        if(ot&&ot!=='0')nextOvertime[w.id]=ot;else delete nextOvertime[w.id];
+      }else{
+        // Default means remove this worker's saved attendance and overtime for this date.
+        delete nextAttendance[w.id];
+        delete nextOvertime[w.id];
+        if(Object.prototype.hasOwnProperty.call(previousAttendance,w.id)||Object.prototype.hasOwnProperty.call(previousOvertime,w.id))defaultIds.push(w.id);
+      }
     });
+
     db.attendance=db.attendance||{};
     if(Object.keys(nextAttendance).length)db.attendance[date]=nextAttendance;else delete db.attendance[date];
     db.overtime=db.overtime||{};
-    const nextOvertime={};
-    workers.forEach(w=>{
-      if(!nextAttendance[w.id])return;
-      const value=(window.draftOvertime||{})[w.id]??db.overtime?.[date]?.[w.id]??'0';
-      if(value&&value!=='0')nextOvertime[w.id]=value;
-    });
     if(Object.keys(nextOvertime).length)db.overtime[date]=nextOvertime;else delete db.overtime[date];
-    const wasRejected=db.dailyApprovals?.[date]?.status==='rejected';
+
     localStorage.setItem(KEY,JSON.stringify(db));
-    renderAll();
     if(!currentUser||!cloudReady)throw new Error('Cloud connect nahi hai. Internet check karke dobara try karein.');
     const cloudSaved=await saveCloud();
-    if(!cloudSaved)throw new Error('Attendance cloud mein save nahi hui. Upar Cloud Status ka error check karein.');
+    if(!cloudSaved)throw new Error('Attendance cloud mein save nahi hui. Cloud Status ka error check karein.');
+
+    // Remove only the selected workers' approval rows when they are set to Default.
     if(defaultIds.length){
       const {error:delError}=await sb.from('daily_approvals').delete().eq('work_date',date).in('worker_id',defaultIds);
-      if(delError)throw new Error('Default workers ke purane approval records delete nahi hue: '+delError.message);
+      if(delError)throw new Error('Attendance Default ho gayi, lekin approval record delete nahi hua: '+delError.message);
     }
-    const {error}=await sb.rpc('resubmit_daily_attendance',{p_work_date:date});
-    if(error)throw new Error('Attendance save hui, lekin approval reset nahi hua: '+error.message);
+
+    // Resubmit only if there is still attendance for this date.
+    if(Object.keys(nextAttendance).length){
+      const {error}=await sb.rpc('resubmit_daily_attendance',{p_work_date:date});
+      if(error)throw new Error('Attendance save hui, lekin approval reset nahi hua: '+error.message);
+    }
     await loadDailyApprovals();
     renderAll();
-    alert('Attendance saved for '+dateWithWeekday(date)+'. Default workers ka attendance record save nahi hua. '+(wasRejected?'Rejected attendance resubmitted. ':'')+'Admin approval pending.');
+    alert(defaultIds.length
+      ? 'Saved attendance update ho gayi. Selected worker(s) ka attendance, overtime aur approval is date se Default kar diya gaya.'
+      : 'Attendance saved for '+dateWithWeekday(date)+'.');
   }catch(e){
     console.error('Save attendance error:',e);
     alert('Attendance save nahi hui: '+(e?.message||e));
