@@ -293,7 +293,7 @@ function overtimeHours(v){const n=parseFloat(String(v??'0').replace(/[^0-9.]/g,'
 function overtimePay(rate,v){return Number(rate||0)/8*overtimeHours(v)}
 function attLabel(v){if(v==='present')return '1 Hazri';if(v==='half')return '0.5 Hazri';if(v==='absent')return 'Absent';if(v==null||v==='')return '—';if(v==='2h')return '2 Hours';if(v==='4h')return '4 Hours';if(v==='6h')return '6 Hours';const n=attUnits(v);return n===1?'1 Hazri':n===.5?'0.5 Hazri':n===1.5?'1.5 Hazri':n+' Hazri'}
 function persist(){localStorage.setItem(KEY,JSON.stringify(db));renderAll();if(currentUser&&cloudReady){clearTimeout(saveTimer);saveTimer=setTimeout(saveCloud,450)}}
-async function saveCloud(){try{const safeData={...db};delete safeData.dailyApprovals;delete safeData.workerApprovals;const {error}=await sb.from('app_data').upsert({id:'main',data:safeData,updated_by:currentUser.id,updated_at:new Date().toISOString()});if(error)throw error;const el=$('cloudStatus');if(el)el.textContent='Cloud synced ✓'}catch(e){console.error(e);const el=$('cloudStatus');if(el)el.textContent='Cloud save failed: '+e.message}}
+async function saveCloud(){try{if(!currentUser)throw new Error('Admin login session nahi mila. Dobara login karein.');const safeData={...db};delete safeData.dailyApprovals;delete safeData.workerApprovals;const {error}=await sb.from('app_data').upsert({id:'main',data:safeData,updated_by:currentUser.id,updated_at:new Date().toISOString()});if(error)throw error;const el=$('cloudStatus');if(el)el.textContent='Cloud synced ✓';return true}catch(e){console.error('Cloud save failed:',e);const el=$('cloudStatus');if(el)el.textContent='Cloud save failed: '+e.message;return false}}
 async function loginApp(){const login=$('authEmail').value.trim(),password=$('authPassword').value;if(!login||!password){$('authMessage').textContent='Email/mobile aur password/PIN bharein.';return}let email=login;if(!login.includes('@')){const phone=login.replace(/\D/g,'').slice(-10);if(!/^[6-9]\d{9}$/.test(phone)){$('authMessage').textContent='Sahi 10-digit mobile number dalein.';return}if(!/^\d{6}$/.test(password)){$('authMessage').textContent='Worker PIN 6 digit ka hona chahiye.';return}email=`w91${phone}@workers.farhanakhan.invalid`}$('authMessage').textContent='Logging in…';const {data,error}=await sb.auth.signInWithPassword({email,password});if(error){$('authMessage').textContent=error.message;return}await startAppOnce(data.user)}
 async function loadDailyApprovals(){const {data,error}=await sb.from('daily_approvals').select('worker_id,worker_name,work_date,status,reason,approved_by,updated_at');if(error)throw error;const grouped={};db.workerApprovals={};(data||[]).forEach(r=>{(grouped[r.work_date]??=[]).push(r);(db.workerApprovals[r.work_date]??={})[r.worker_id]=r.status;});db.dailyApprovals={};Object.entries(grouped).forEach(([date,rows])=>{const rejected=rows.find(x=>x.status==='rejected');const allApproved=rows.length>0&&rows.every(x=>x.status==='approved');db.dailyApprovals[date]=rejected?{status:'rejected',reason:rejected.reason||''}:allApproved?{status:'approved',approvedAt:rows[0].updated_at}:{status:'pending'};});}
 function isAttendanceApproved(date,id){return db.workerApprovals?.[date]?.[id]==='approved'||(!db.workerApprovals?.[date]&&db.dailyApprovals?.[date]?.status==='approved')}
@@ -538,7 +538,52 @@ function renderAttendance(){const date=$('attDate').value||today();$('attDate').
 function setAttendance(id,value){draftAttendance=draftAttendance||{};if(value)draftAttendance[id]=value;else delete draftAttendance[id];document.querySelectorAll(`[data-att-worker="${id}"]`).forEach(btn=>{const active=(btn.dataset.attValue||'')===value;btn.classList.toggle('btn-primary',active);btn.classList.toggle('btn-light',!active);});}
 
 function markAll(status){draftAttendance=draftAttendance||{};db.workers.filter(isWorkerActive).forEach(w=>setAttendance(w.id,status));}
-async function saveAttendance(){const date=$('attDate').value||today();const workers=db.workers.filter(isWorkerActive);const nextAttendance={};const defaultIds=[];workers.forEach(w=>{const buttons=[...document.querySelectorAll(`[data-att-worker="${w.id}"]`)];const selected=buttons.find(b=>b.classList.contains('btn-primary'));const value=selected?(selected.dataset.attValue||''):'';if(value)nextAttendance[w.id]=value;else defaultIds.push(w.id)});db.attendance=db.attendance||{};if(Object.keys(nextAttendance).length)db.attendance[date]=nextAttendance;else delete db.attendance[date];db.overtime=db.overtime||{};const nextOvertime={};workers.forEach(w=>{if(!nextAttendance[w.id])return;const value=(window.draftOvertime||{})[w.id]??db.overtime?.[date]?.[w.id];if(value&&value!=='0')nextOvertime[w.id]=value});if(Object.keys(nextOvertime).length)db.overtime[date]=nextOvertime;else delete db.overtime[date];const wasRejected=db.dailyApprovals?.[date]?.status==='rejected';persist();if(currentUser&&cloudReady){clearTimeout(saveTimer);await saveCloud();if(defaultIds.length){const {error:delError}=await sb.from('daily_approvals').delete().eq('work_date',date).in('worker_id',defaultIds);if(delError){alert('Attendance data save hua, lekin Default workers ke purane approval records delete nahi hue: '+delError.message);return}}const {error}=await sb.rpc('resubmit_daily_attendance',{p_work_date:date});if(error){alert('Attendance cloud mein save hui, lekin approval reset nahi hua: '+error.message);return}await loadDailyApprovals();renderAll()}alert('Attendance saved for '+dateWithWeekday(date)+'. Default workers ka attendance record save nahi hua. '+(wasRejected?'Rejected attendance resubmitted. ':'')+'Admin approval pending.')}
+async function saveAttendance(){
+  const date=$('attDate').value||today();
+  const btn=document.querySelector('#attendance .panel-head button[onclick="saveAttendance()"]');
+  if(btn&&btn.disabled)return;
+  const oldLabel=btn?.textContent;
+  if(btn){btn.disabled=true;btn.textContent='Saving…'}
+  try{
+    const workers=db.workers.filter(isWorkerActive);
+    const nextAttendance={};
+    const defaultIds=[];
+    workers.forEach(w=>{
+      const value=draftAttendance?.[w.id]??'';
+      if(value)nextAttendance[w.id]=value;else defaultIds.push(w.id);
+    });
+    db.attendance=db.attendance||{};
+    if(Object.keys(nextAttendance).length)db.attendance[date]=nextAttendance;else delete db.attendance[date];
+    db.overtime=db.overtime||{};
+    const nextOvertime={};
+    workers.forEach(w=>{
+      if(!nextAttendance[w.id])return;
+      const value=(window.draftOvertime||{})[w.id]??db.overtime?.[date]?.[w.id]??'0';
+      if(value&&value!=='0')nextOvertime[w.id]=value;
+    });
+    if(Object.keys(nextOvertime).length)db.overtime[date]=nextOvertime;else delete db.overtime[date];
+    const wasRejected=db.dailyApprovals?.[date]?.status==='rejected';
+    localStorage.setItem(KEY,JSON.stringify(db));
+    renderAll();
+    if(!currentUser||!cloudReady)throw new Error('Cloud connect nahi hai. Internet check karke dobara try karein.');
+    const cloudSaved=await saveCloud();
+    if(!cloudSaved)throw new Error('Attendance cloud mein save nahi hui. Upar Cloud Status ka error check karein.');
+    if(defaultIds.length){
+      const {error:delError}=await sb.from('daily_approvals').delete().eq('work_date',date).in('worker_id',defaultIds);
+      if(delError)throw new Error('Default workers ke purane approval records delete nahi hue: '+delError.message);
+    }
+    const {error}=await sb.rpc('resubmit_daily_attendance',{p_work_date:date});
+    if(error)throw new Error('Attendance save hui, lekin approval reset nahi hua: '+error.message);
+    await loadDailyApprovals();
+    renderAll();
+    alert('Attendance saved for '+dateWithWeekday(date)+'. Default workers ka attendance record save nahi hua. '+(wasRejected?'Rejected attendance resubmitted. ':'')+'Admin approval pending.');
+  }catch(e){
+    console.error('Save attendance error:',e);
+    alert('Attendance save nahi hui: '+(e?.message||e));
+  }finally{
+    if(btn){btn.disabled=false;btn.textContent=oldLabel||'Save attendance'}
+  }
+}
 function openExpense(id){if(!db.workers.length){alert('Please add a worker first.');showPage('workers');return}const x=id?db.expenses.find(e=>e.id===id):null;$('expenseModalTitle').textContent=x?'Edit kharchi':'Add kharchi';$('expenseId').value=x?.id||'';$('eDate').value=x?.date||today();$('eWorker').innerHTML=db.workers.map(w=>`<option value="${w.id}">${esc(w.name)}</option>`).join('');$('eWorker').value=x?.workerId||db.workers[0].id;$('eType').value=x?.type||'Daily wage';$('eAmount').value=x?.amount??'';$('eNote').value=x?.note||'';$('expenseModal').classList.remove('hidden')}
 $('expenseForm').addEventListener('submit',e=>{e.preventDefault();const id=$('expenseId').value||crypto.randomUUID();const item={id,date:$('eDate').value,workerId:$('eWorker').value,type:$('eType').value,amount:Number($('eAmount').value),note:$('eNote').value.trim()};if(!item.date||!item.workerId||item.amount<=0)return;const i=db.expenses.findIndex(x=>x.id===id);if(i>=0)db.expenses[i]=item;else db.expenses.push(item);closeModal('expenseModal');persist()});
 function renderExpenses(){const from=$('expFrom').value,to=$('expTo').value,type=$('expType').value;const list=db.expenses.filter(x=>(!from||x.date>=from)&&(!to||x.date<=to)&&(!type||x.type===type)).sort((a,b)=>b.date.localeCompare(a.date));const total=list.reduce((s,x)=>s+x.amount,0);$('expensesTable').innerHTML=`<div class="summaryline"><span class="muted">Filtered total</span><b>${money(total)}</b></div>`+(list.length?`<table><thead><tr><th>Date</th><th>Worker</th><th>Type</th><th>Note</th><th>Amount</th><th>Actions</th></tr></thead><tbody>${list.map(x=>`<tr><td>${esc(dateWithWeekday(x.date))}</td><td>${esc(worker(x.workerId)?.name||'Deleted worker')}</td><td>${esc(x.type)}</td><td>${esc(x.note||'—')}</td><td><b>${money(x.amount)}</b></td><td><div class="actions"><button class="btn-light btn-small" onclick="openExpense('${x.id}')">Edit</button><button class="btn-danger btn-small" onclick="deleteExpense('${x.id}')">Delete</button></div></td></tr>`).join('')}</tbody></table>`:'<div class="empty">No kharchi entries in this date range.</div>')}
