@@ -132,6 +132,7 @@ main{padding:0 24px 28px;max-width:1700px}
 @media(max-width:900px){.app{grid-template-columns:1fr}.sidebar{position:fixed;z-index:50;left:0;top:0;bottom:0;width:270px;height:100dvh;transform:translateX(-105%);transition:transform .25s ease;padding-top:24px}.app.nav-open .sidebar{transform:translateX(0)}.app.nav-open:after{content:'';position:fixed;inset:0;background:#06193688;z-index:45}.sidebar .nav{display:grid;overflow:visible}.sidebar .nav button{white-space:normal;padding:13px 14px;font-size:14px}.sidebar .nav .ico{display:inline-grid}main{padding:0 14px 24px}.top{margin:0 -14px 13px;padding:10px 14px;min-height:66px}.admin-hero{min-height:165px}.admin-hero-copy{padding:18px}.admin-hero-scene{min-height:165px}.admin-hero-copy h2{font-size:clamp(27px,5vw,42px)}#dashboard .grid2{grid-template-columns:1fr}}
 @media(max-width:560px){.top{gap:6px}.admin-top-controls select{max-width:95px;padding:8px 5px;font-size:11px}.admin-top-controls .profile-pill{padding:7px 9px;font-size:11px}.admin-top-left{gap:6px}.admin-top-left .top-crown{font-size:26px}.top h1{font-size:16px}.top .hint{display:none}.admin-hero{grid-template-columns:1fr 32%;min-height:142px}.admin-hero-copy{padding:13px}.admin-hero-copy .hero-crown{font-size:35px;margin-right:6px}.admin-hero-copy h2{font-size:clamp(23px,6vw,33px)}.admin-hero-copy p{margin:7px 0 0 42px;font-size:13px}.admin-hero-scene{min-height:142px}.admin-hero:after{right:18%;font-size:55px}#dashboard .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#dashboard .card{grid-template-columns:48px 1fr;column-gap:8px;padding:11px 9px;min-height:88px}#dashboard .card-head{font-size:11px}#dashboard .card-head .card-icon{width:44px;height:44px;font-size:21px}#dashboard .metric{font-size:21px}#dashboard .card .hint{font-size:10px}.admin-action-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.admin-action-grid button{min-height:86px;padding:8px 3px;font-size:11px;border-radius:11px}.admin-action-grid button span{font-size:25px}#dashboard .panel{padding:12px}.recent-approval-table{min-width:520px}.system-info .summaryline{font-size:12px}}
 
+.sidebar .admin-sidebar-logout{width:100%;display:flex;align-items:center;gap:12px;text-align:left;padding:13px 14px;border:1px solid #a64b55;border-radius:11px;background:linear-gradient(135deg,#9b3341,#7f1d2d);color:#fff;font-weight:800;cursor:pointer;box-shadow:0 5px 14px #0002}.sidebar .admin-sidebar-logout:hover{background:linear-gradient(135deg,#b33b4c,#8f2033);transform:translateY(-1px)}
 </style>
 </head>
 <body>
@@ -160,6 +161,7 @@ main{padding:0 24px 28px;max-width:1700px}
     <button data-page="salary"><span class="ico">₹</span>Monthly Salary</button>
     <button data-page="admin"><span class="ico">⚙</span>Approval Request</button>
   </nav>
+  <button type="button" class="admin-sidebar-logout" onclick="logoutApp()">↪ <span>Logout</span></button>
   <div class="side-note"><b>Simple. Clear. Organized.</b>Manage workers, daily attendance and labour expenses in one place.</div>
 </aside>
 <main>
