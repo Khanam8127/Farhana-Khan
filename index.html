@@ -143,6 +143,15 @@ main{padding:0 24px 28px;max-width:1700px}
 .admin-shortcuts button span{font-size:18px;color:#2563eb}
 .admin-shortcuts button:active{background:#eaf2ff}
 @media(max-width:520px){.admin-shortcuts{gap:6px}.admin-shortcuts button{flex-direction:column;gap:3px;padding:9px 3px;font-size:11px;border-radius:10px}.admin-shortcuts button span{font-size:19px}}
+
+.admin-bottom-nav{position:fixed;z-index:45;bottom:0;left:0;right:0;height:82px;background:#061936;border-top:5px solid #e4b63e;display:grid;grid-template-columns:repeat(4,1fr);box-shadow:0 -5px 18px #06193625;padding:5px 8px calc(5px + env(safe-area-inset-bottom))}
+.admin-bottom-nav button{background:transparent!important;color:white!important;border:0!important;border-right:1px solid #dbe7ff80!important;border-radius:0!important;padding:2px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;font-size:14px!important;min-width:0}
+.admin-bottom-nav button:last-child{border-right:0!important}
+.admin-bottom-nav button i{font-style:normal;font-size:30px;line-height:1.1}
+.admin-bottom-nav button.active{color:#f5c43f!important;border-bottom:5px solid #f5c43f!important}
+#mainApp{padding-bottom:94px!important}
+@media(max-width:600px){.admin-bottom-nav{height:78px}.admin-bottom-nav button{font-size:12px!important}.admin-bottom-nav button i{font-size:27px}}
+
 </style>
 </head>
 <body>
@@ -180,12 +189,6 @@ main{padding:0 24px 28px;max-width:1700px}
     <div class="admin-top-controls"><select id="appLanguage" aria-label="Language" onchange="changeAppLanguage(this.value)"><option value="en">🌐 English</option><option value="hi">🌐 हिंदी</option><option value="bn">🌐 বাংলা</option></select><button class="profile-pill" onclick="logoutApp()">👤 Admin ▾</button><span id="cloudStatus" class="hint" style="display:none">Cloud connecting…</span><span id="todayPill" style="display:none"></span></div>
   </header>
 
-  <nav class="admin-shortcuts no-print" aria-label="Admin quick navigation">
-    <button type="button" onclick="showPage('dashboard')"><span>⌂</span>Home</button>
-    <button type="button" onclick="showPage('attendance')"><span>✓</span>Attendance</button>
-    <button type="button" onclick="showPage('kharchi')"><span>₹</span>Advance</button>
-    <button type="button" onclick="showPage('workers')"><span>♟</span>Worker List</button>
-  </nav>
   <section class="section active" id="dashboard">
     <div class="admin-hero"><div class="admin-hero-copy"><span class="hero-crown">♛</span><h2>Farhana <span>Khan</span></h2><p>Construction &amp; Labour Management</p></div><div class="admin-hero-scene" aria-hidden="true"></div></div>
     <div class="cards">
@@ -259,6 +262,12 @@ main{padding:0 24px 28px;max-width:1700px}
       <div id="adminContent"><div class="notice">Admin login required.</div></div>
     </div>
   </section>
+  <nav class="admin-bottom-nav no-print" aria-label="Admin bottom navigation">
+    <button type="button" class="active" data-admin-page="dashboard" onclick="showPage('dashboard')"><i>⌂</i><b>Home</b></button>
+    <button type="button" data-admin-page="attendance" onclick="showPage('attendance')"><i>✓</i><b>Attendance</b></button>
+    <button type="button" data-admin-page="kharchi" onclick="showPage('kharchi')"><i>₹</i><b>Advance</b></button>
+    <button type="button" data-admin-page="workers" onclick="showPage('workers')"><i>♟</i><b>Worker List</b></button>
+  </nav>
 </main>
 </div>
 <div id="workerPrintReport"></div>
@@ -569,7 +578,7 @@ function resetAdminSignature(){if(!isAdmin||!adminUnlocked)return;localStorage.s
 async function approveDay(date){if(!isAdmin||!adminUnlocked){alert('Owner Admin login required.');return}if(!localStorage.getItem(SIGN_KEY)){alert('Pehle signature image upload karein.');return}const records=Object.entries(db.attendance[date]||{});if(!records.length){alert('Is date ki attendance nahi mili.');return}const rows=records.map(([worker_id])=>({worker_id,worker_name:worker(worker_id)?.name||'Worker',work_date:date,status:'approved',reason:null,approved_by:currentUser.id,updated_at:new Date().toISOString()}));const {error}=await sb.from('daily_approvals').upsert(rows,{onConflict:'worker_id,work_date'});if(error){alert('Approval save nahi hua: '+error.message);return}await loadDailyApprovals();renderAdmin();if(currentPdfKey)generateWorkerPdf()}
 function adminLogout(){adminUnlocked=false;$('adminContent').innerHTML='<div class="notice">Admin Panel locked.</div>';}
 
-function showPage(id){$('mainApp')?.classList.remove('nav-open');document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===id));const names={dashboard:['Admin Dashboard','Welcome Back, Admin'],workers:['Labour / Workers','Keep your worker details up to date.'],attendance:['Attendance','Track daily worker attendance.'],kharchi:['Labour Kharchi','Record and review labour expenses.'],reports:['All Reports','Review attendance and expenses by date.'],salary:['Monthly Salary','Calculate monthly wages and outstanding balance.'],admin:['Admin Panel','Daily attendance approval and signature control.']};$('pageTitle').textContent=names[id][0];$('pageSub').textContent=names[id][1];if(id==='attendance')renderAttendance();if(id==='workers')renderWorkers();if(id==='kharchi')renderExpenses();if(id==='reports')renderReports();if(id==='salary'){renderSalary();renderWorkerPdfControls()}if(id==='admin'&&!adminUnlocked)$('adminContent').innerHTML='<div class="notice">Admin Panel locked. Tap Unlock Admin to continue.</div>';if(id==='admin'&&adminUnlocked)renderAdmin()}
+function showPage(id){$('mainApp')?.classList.remove('nav-open');document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===id));document.querySelectorAll('.admin-bottom-nav button').forEach(x=>x.classList.toggle('active',x.dataset.adminPage===id));const names={dashboard:['Admin Dashboard','Welcome Back, Admin'],workers:['Labour / Workers','Keep your worker details up to date.'],attendance:['Attendance','Track daily worker attendance.'],kharchi:['Labour Kharchi','Record and review labour expenses.'],reports:['All Reports','Review attendance and expenses by date.'],salary:['Monthly Salary','Calculate monthly wages and outstanding balance.'],admin:['Admin Panel','Daily attendance approval and signature control.']};$('pageTitle').textContent=names[id][0];$('pageSub').textContent=names[id][1];if(id==='attendance')renderAttendance();if(id==='workers')renderWorkers();if(id==='kharchi')renderExpenses();if(id==='reports')renderReports();if(id==='salary'){renderSalary();renderWorkerPdfControls()}if(id==='admin'&&!adminUnlocked)$('adminContent').innerHTML='<div class="notice">Admin Panel locked. Tap Unlock Admin to continue.</div>';if(id==='admin'&&adminUnlocked)renderAdmin()}
 document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
 function closeModal(id){$(id).classList.add('hidden')}
 function localMonthKey(date=new Date()){return date.getFullYear()+'-'+String(date.getMonth()+1).padStart(2,'0')}
