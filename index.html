@@ -137,6 +137,12 @@ main{padding:0 24px 28px;max-width:1700px}
 @media(max-width:560px){.top{gap:6px}.admin-top-controls select{max-width:95px;padding:8px 5px;font-size:11px}.admin-top-controls .profile-pill{padding:7px 9px;font-size:11px}.admin-top-left{gap:6px}.admin-top-left .top-crown{font-size:26px}.top h1{font-size:16px}.top .hint{display:none}.admin-hero{grid-template-columns:1fr 32%;min-height:142px}.admin-hero-copy{padding:13px}.admin-hero-copy .hero-crown{font-size:35px;margin-right:6px}.admin-hero-copy h2{font-size:clamp(23px,6vw,33px)}.admin-hero-copy p{margin:7px 0 0 42px;font-size:13px}.admin-hero-scene{min-height:142px}.admin-hero:after{right:18%;font-size:55px}#dashboard .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#dashboard .card{grid-template-columns:48px 1fr;column-gap:8px;padding:11px 9px;min-height:88px}#dashboard .card-head{font-size:11px}#dashboard .card-head .card-icon{width:44px;height:44px;font-size:21px}#dashboard .metric{font-size:21px}#dashboard .card .hint{font-size:10px}.admin-action-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.admin-action-grid button{min-height:86px;padding:8px 3px;font-size:11px;border-radius:11px}.admin-action-grid button span{font-size:25px}#dashboard .panel{padding:12px}.recent-approval-table{min-width:520px}.system-info .summaryline{font-size:12px}}
 
 .sidebar .admin-sidebar-logout{width:100%;display:flex;align-items:center;gap:12px;text-align:left;padding:13px 14px;border:1px solid #a64b55;border-radius:11px;background:linear-gradient(135deg,#9b3341,#7f1d2d);color:#fff;font-weight:800;cursor:pointer;box-shadow:0 5px 14px #0002}.sidebar .admin-sidebar-logout:hover{background:linear-gradient(135deg,#b33b4c,#8f2033);transform:translateY(-1px)}
+
+.admin-shortcuts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:0 0 16px;padding:0}
+.admin-shortcuts button{min-width:0;display:flex;align-items:center;justify-content:center;gap:7px;padding:12px 8px;border:1px solid #dbe5f2;border-radius:12px;background:#fff;color:#17365f;font-weight:800;font-size:13px;box-shadow:0 3px 12px #102b5010}
+.admin-shortcuts button span{font-size:18px;color:#2563eb}
+.admin-shortcuts button:active{background:#eaf2ff}
+@media(max-width:520px){.admin-shortcuts{gap:6px}.admin-shortcuts button{flex-direction:column;gap:3px;padding:9px 3px;font-size:11px;border-radius:10px}.admin-shortcuts button span{font-size:19px}}
 </style>
 </head>
 <body>
@@ -174,6 +180,12 @@ main{padding:0 24px 28px;max-width:1700px}
     <div class="admin-top-controls"><select id="appLanguage" aria-label="Language" onchange="changeAppLanguage(this.value)"><option value="en">🌐 English</option><option value="hi">🌐 हिंदी</option><option value="bn">🌐 বাংলা</option></select><button class="profile-pill" onclick="logoutApp()">👤 Admin ▾</button><span id="cloudStatus" class="hint" style="display:none">Cloud connecting…</span><span id="todayPill" style="display:none"></span></div>
   </header>
 
+  <nav class="admin-shortcuts no-print" aria-label="Admin quick navigation">
+    <button type="button" onclick="showPage('dashboard')"><span>⌂</span>Home</button>
+    <button type="button" onclick="showPage('attendance')"><span>✓</span>Attendance</button>
+    <button type="button" onclick="showPage('kharchi')"><span>₹</span>Advance</button>
+    <button type="button" onclick="showPage('workers')"><span>♟</span>Worker List</button>
+  </nav>
   <section class="section active" id="dashboard">
     <div class="admin-hero"><div class="admin-hero-copy"><span class="hero-crown">♛</span><h2>Farhana <span>Khan</span></h2><p>Construction &amp; Labour Management</p></div><div class="admin-hero-scene" aria-hidden="true"></div></div>
     <div class="cards">
