@@ -562,7 +562,7 @@ function renderWorkers(){const q=($('workerSearch')?.value||'').toLowerCase();co
 function closeWorker(id){const w=worker(id);if(!w)return;if(!confirm(`${w.name} ko close karna hai? Iska naam aaj se nayi attendance mein nahi dikhega. Purana record safe rahega.`))return;w.active=false;w.closedAt=today();persist()}
 function reopenWorker(id){const w=worker(id);if(!w)return;if(!confirm(`${w.name} ko dobara active karna hai?`))return;w.active=true;delete w.closedAt;persist()}
 async function deleteWorker(id){
- if(!isAdmin||!adminUnlocked){alert('Owner Admin login required.');return}
+ if(!isAdmin){alert('Pehle Admin account se login karein.');return}
  const w=worker(id);if(!w)return;
  if(!confirm(`${w.name} (SL ${w.slNo||'—'}) ka poora data permanently delete karna hai?\n\nAttendance, overtime, advance/kharchi, approval history, worker login aur photo sab delete ho jayenge. Yeh wapas nahi aayega.`))return;
  try{
