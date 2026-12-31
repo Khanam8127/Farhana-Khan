@@ -199,6 +199,9 @@ body.worker-mode .admin-bottom-nav{display:none!important}
 body.admin-mode #workerPortal .worker-bottom-nav{display:none!important;visibility:hidden!important;pointer-events:none!important}
 body.worker-mode #workerPortal .worker-bottom-nav{display:grid!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
 body.worker-mode .admin-bottom-nav{display:none!important;visibility:hidden!important;pointer-events:none!important}
+/* Hide both bottom navigations on the login/loading screen */
+body:not(.worker-mode):not(.admin-mode) .admin-bottom-nav,
+body:not(.worker-mode):not(.admin-mode) #workerPortal .worker-bottom-nav{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}
 </style>
 </head>
 <body>
