@@ -144,7 +144,7 @@ main{padding:0 24px 28px;max-width:1700px}
 .admin-shortcuts button:active{background:#eaf2ff}
 @media(max-width:520px){.admin-shortcuts{gap:6px}.admin-shortcuts button{flex-direction:column;gap:3px;padding:9px 3px;font-size:11px;border-radius:10px}.admin-shortcuts button span{font-size:19px}}
 
-.admin-bottom-nav{position:fixed;z-index:45;bottom:0;left:0;right:0;height:82px;background:#061936;border-top:5px solid #e4b63e;display:grid;grid-template-columns:repeat(4,1fr);box-shadow:0 -5px 18px #06193625;padding:5px 8px calc(5px + env(safe-area-inset-bottom))}
+.admin-bottom-nav{position:fixed!important;display:grid!important;visibility:visible!important;opacity:1!important;z-index:99999!important;bottom:0;left:0;right:0;height:82px;background:#061936;border-top:5px solid #e4b63e;display:grid;grid-template-columns:repeat(4,1fr);box-shadow:0 -5px 18px #06193625;padding:5px 8px calc(5px + env(safe-area-inset-bottom))}
 .admin-bottom-nav button{background:transparent!important;color:white!important;border:0!important;border-right:1px solid #dbe7ff80!important;border-radius:0!important;padding:2px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;font-size:14px!important;min-width:0}
 .admin-bottom-nav button:last-child{border-right:0!important}
 .admin-bottom-nav button i{font-style:normal;font-size:30px;line-height:1.1}
@@ -262,14 +262,14 @@ main{padding:0 24px 28px;max-width:1700px}
       <div id="adminContent"><div class="notice">Admin login required.</div></div>
     </div>
   </section>
-  <nav class="admin-bottom-nav no-print" aria-label="Admin bottom navigation">
-    <button type="button" class="active" data-admin-page="dashboard" onclick="showPage('dashboard')"><i>⌂</i><b>Home</b></button>
-    <button type="button" data-admin-page="attendance" onclick="showPage('attendance')"><i>✓</i><b>Attendance</b></button>
-    <button type="button" data-admin-page="kharchi" onclick="showPage('kharchi')"><i>₹</i><b>Advance</b></button>
-    <button type="button" data-admin-page="workers" onclick="showPage('workers')"><i>♟</i><b>Worker List</b></button>
-  </nav>
 </main>
 </div>
+<nav class="admin-bottom-nav no-print" aria-label="Admin bottom navigation">
+  <button type="button" class="active" data-admin-page="dashboard" onclick="showPage('dashboard')"><i>⌂</i><b>Home</b></button>
+  <button type="button" data-admin-page="attendance" onclick="showPage('attendance')"><i>✓</i><b>Attendance</b></button>
+  <button type="button" data-admin-page="kharchi" onclick="showPage('kharchi')"><i>₹</i><b>Advance</b></button>
+  <button type="button" data-admin-page="workers" onclick="showPage('workers')"><i>♟</i><b>Worker List</b></button>
+</nav>
 <div id="workerPrintReport"></div>
 
 <div class="modal-back hidden" id="workerModal"><div class="modal">
