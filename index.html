@@ -152,6 +152,32 @@ main{padding:0 24px 28px;max-width:1700px}
 #mainApp{padding-bottom:calc(104px + env(safe-area-inset-bottom))!important}
 @media(max-width:600px){.admin-bottom-nav{height:78px}.admin-bottom-nav button{font-size:12px!important}.admin-bottom-nav button i{font-size:27px}}
 
+
+/* Worker portal persistent bottom navigation fix */
+@media screen {
+  #workerPortal .worker-bottom-nav {
+    display:grid !important;
+    position:fixed !important;
+    left:0 !important;
+    right:0 !important;
+    bottom:0 !important;
+    width:100% !important;
+    height:calc(74px + env(safe-area-inset-bottom)) !important;
+    z-index:99999 !important;
+    grid-template-columns:repeat(4,minmax(0,1fr)) !important;
+    padding:5px 8px calc(5px + env(safe-area-inset-bottom)) !important;
+    box-sizing:border-box !important;
+    background:#061936 !important;
+    border-top:5px solid #e4b63e !important;
+    visibility:visible !important;
+    opacity:1 !important;
+    pointer-events:auto !important;
+  }
+  #workerPortal { padding-bottom:calc(90px + env(safe-area-inset-bottom)) !important; }
+}
+
+#workerPortal .worker-view{scroll-margin-top:12px}
+#workerPortal .worker-bottom-nav{display:grid!important}
 </style>
 </head>
 <body>
@@ -337,7 +363,7 @@ async function uploadWorkerPhoto(input){const file=input?.files?.[0],msg=$('wpPh
 function toggleWorkerMenu(){const panel=$('workerMenuPanel'),btn=$('workerMenuToggle');if(!panel||!btn)return;const open=panel.style.display!=='flex';panel.style.display=open?'flex':'none';btn.setAttribute('aria-expanded',String(open));}
 // Close the worker menu and notification dropdown when the user taps anywhere outside the header/menu area.
 (function installWorkerOutsideClose(){if(window.__fkWorkerOutsideCloseInstalled)return;window.__fkWorkerOutsideCloseInstalled=true;document.addEventListener('pointerdown',function(event){const root=document.getElementById('workerMenu');if(!root||root.contains(event.target))return;const menu=document.getElementById('workerMenuPanel'),menuBtn=document.getElementById('workerMenuToggle'),notice=document.getElementById('workerNotificationPanel'),bell=document.getElementById('workerBell');if(menu&&menu.style.display==='flex')menu.style.display='none';if(menuBtn)menuBtn.setAttribute('aria-expanded','false');if(notice&&notice.style.display!=='none'){notice.style.display='none';if(bell)bell.setAttribute('aria-expanded','false');}},true);document.addEventListener('keydown',function(event){if(event.key!=='Escape')return;const menu=document.getElementById('workerMenuPanel'),menuBtn=document.getElementById('workerMenuToggle'),notice=document.getElementById('workerNotificationPanel'),bell=document.getElementById('workerBell');if(menu)menu.style.display='none';if(menuBtn)menuBtn.setAttribute('aria-expanded','false');if(notice)notice.style.display='none';if(bell)bell.setAttribute('aria-expanded','false');});})();
-function workerMenuGo(target){const panel=$('workerMenuPanel');if(panel)panel.style.display='none';const menuBtn=$('workerMenuToggle');if(menuBtn)menuBtn.setAttribute('aria-expanded','false');document.querySelectorAll('#workerPortal .worker-view').forEach(el=>el.style.display='none');const el=$(target)||$('wpProfileCard');el.style.display='block';document.querySelectorAll('#workerPortal .worker-bottom-nav button').forEach(b=>b.classList.toggle('active',b.getAttribute('onclick')?.includes(target)));const nav=document.querySelector('#workerPortal .worker-bottom-nav');if(nav){nav.style.display='grid';nav.style.visibility='visible';nav.style.pointerEvents='auto';}el.scrollIntoView({behavior:'smooth',block:'start'});}
+function workerMenuGo(target){const panel=$('workerMenuPanel');if(panel)panel.style.display='none';const menuBtn=$('workerMenuToggle');if(menuBtn)menuBtn.setAttribute('aria-expanded','false');const views=document.querySelectorAll('#workerPortal .worker-view');views.forEach(v=>v.style.setProperty('display','none','important'));const el=$(target)||$('wpProfileCard');el.style.setProperty('display',target==='wpProfileCard'?'grid':'block','important');document.querySelectorAll('#workerPortal .worker-bottom-nav button').forEach(b=>b.classList.toggle('active',b.getAttribute('onclick')?.includes(target)));const nav=document.querySelector('#workerPortal .worker-bottom-nav');if(nav){nav.style.setProperty('display','grid','important');nav.style.setProperty('position','fixed','important');nav.style.setProperty('visibility','visible','important');nav.style.setProperty('opacity','1','important');nav.style.setProperty('pointer-events','auto','important');nav.style.setProperty('z-index','99999','important');}window.scrollTo({top:0,behavior:'smooth'});}
 function renderWorkerOverviewMonth(month){const data=workerPortalData||{};const w=data.worker||{};const history=w.slHistory||{};const selectedSL=month&&month!=='all'?(history[month]||w.slNo||'—'):(w.slNo||'—');const meta=$('wpMeta');if(meta)meta.innerHTML=`<div style="display:flex;flex-wrap:wrap;gap:7px 14px;margin-top:5px;font-size:15px;font-weight:900;color:#102b50"><span><b>Name:</b> ${esc(w.name||'—')}</span><span><b>Work:</b> ${esc(w.role||'—')}</span><span><b>SL:</b> ${esc(selectedSL)}</span><span><b>Mobile:</b> ${esc(w.phone||w.mobile||'—')}</span></div>`;const photoSl=$('wpPhotoSlNo');if(photoSl)photoSl.textContent=selectedSL;const rawAttendance=data.attendance||{};const rawOvertime=data.overtime||{};const approvedDates=new Set((data.approvals||[]).filter(a=>a.status==='approved').map(a=>a.work_date));const attendance=Object.fromEntries(Object.entries(rawAttendance).filter(([d])=>approvedDates.has(d)&&(!month||month==='all'||d.slice(0,7)===month)));const overtime=Object.fromEntries(Object.entries(rawOvertime).filter(([d])=>approvedDates.has(d)&&(!month||month==='all'||d.slice(0,7)===month)));const expenses=(data.expenses||[]).filter(x=>!month||month==='all'||String(x.date||'').slice(0,7)===month);const totalHazri=Object.values(attendance).reduce((sum,v)=>sum+attUnits(v),0);const totalOvertimeHours=Object.values(overtime).reduce((sum,v)=>sum+overtimeHours(v),0);const totalAdvance=expenses.filter(x=>String(x.type||'').trim().toLowerCase()==='advance').reduce((sum,x)=>sum+Number(x.amount||0),0);const overtimeEarned=Object.entries(overtime).reduce((sum,[d,v])=>sum+overtimePay(w.rate,v),0);const totalSalary=totalHazri*Number(w.rate||0)+overtimeEarned;const totalPaid=expenses.reduce((sum,x)=>sum+Number(x.amount||0),0);const set=(id,value)=>{const el=$(id);if(el)el.textContent=value;};set('wpTotalOvertime',String(totalOvertimeHours));set('wpTotalHazri',Number.isInteger(totalHazri)?String(totalHazri):totalHazri.toFixed(1));set('wpTotalAdvance',money(totalAdvance));set('wpTotalSalary',money(totalSalary));set('wpBalance',money(totalSalary-totalPaid));}function setupWorkerOverviewMonths(data){const sel=$('wpOverviewMonth');if(!sel)return;const months=new Set();Object.keys(data?.attendance||{}).forEach(d=>{if(/^\d{4}-\d{2}/.test(d))months.add(d.slice(0,7));});Object.keys(data?.overtime||{}).forEach(d=>{if(/^\d{4}-\d{2}/.test(d))months.add(d.slice(0,7));});(data?.approvals||[]).forEach(a=>{const d=String(a.work_date||'');if(/^\d{4}-\d{2}/.test(d))months.add(d.slice(0,7));});(data?.expenses||[]).forEach(x=>{const d=String(x.date||'');if(/^\d{4}-\d{2}/.test(d))months.add(d.slice(0,7));});Object.keys(data?.worker?.slHistory||{}).forEach(m=>{if(/^\d{4}-\d{2}$/.test(m))months.add(m);});const current=sel.value||'all';const opts=['<option value="all">All Months</option>',...Array.from(months).sort().reverse().map(m=>`<option value="${m}">${new Date(m+'-01T00:00:00').toLocaleDateString('en-IN',{month:'long',year:'numeric'})}</option>`)];sel.innerHTML=opts.join('');sel.value=months.has(current)?current:'all';}
 function workerNotificationStoreKey(){const w=workerPortalData?.worker||{};return 'fk_worker_notifications_'+String(w.customId||w.phone||w.slNo||w.id||'default');}
 function getWorkerNotificationState(){try{return JSON.parse(localStorage.getItem(workerNotificationStoreKey())||'{}')||{};}catch(e){return {};}}
@@ -843,26 +869,3 @@ if ('serviceWorker' in navigator) {
 </script>
 </body>
 </html>
-
-/* Worker portal persistent bottom navigation fix */
-@media screen {
-  #workerPortal .worker-bottom-nav {
-    display:grid !important;
-    position:fixed !important;
-    left:0 !important;
-    right:0 !important;
-    bottom:0 !important;
-    width:100% !important;
-    height:calc(74px + env(safe-area-inset-bottom)) !important;
-    z-index:99999 !important;
-    grid-template-columns:repeat(4,minmax(0,1fr)) !important;
-    padding:5px 8px calc(5px + env(safe-area-inset-bottom)) !important;
-    box-sizing:border-box !important;
-    background:#061936 !important;
-    border-top:5px solid #e4b63e !important;
-    visibility:visible !important;
-    opacity:1 !important;
-    pointer-events:auto !important;
-  }
-  #workerPortal { padding-bottom:calc(90px + env(safe-area-inset-bottom)) !important; }
-}
