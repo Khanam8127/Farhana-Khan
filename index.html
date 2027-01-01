@@ -202,6 +202,65 @@ body.worker-mode .admin-bottom-nav{display:none!important;visibility:hidden!impo
 /* Hide both bottom navigations on the login/loading screen */
 body:not(.worker-mode):not(.admin-mode) .admin-bottom-nav,
 body:not(.worker-mode):not(.admin-mode) #workerPortal .worker-bottom-nav{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+
+#adminPhotoCropModal{position:fixed;inset:0;z-index:99999;background:rgba(8,15,30,.78);display:none;align-items:center;justify-content:center;padding:16px}
+#adminPhotoCropModal .crop-box{background:#fff;border-radius:18px;padding:18px;width:min(100%,390px);color:#172033;text-align:center;box-shadow:0 20px 60px #0005}
+#adminPhotoCropCanvas{width:min(100%,320px);height:auto;aspect-ratio:1;object-fit:contain;border-radius:14px;background:#edf1f7;display:block;margin:12px auto}
+#adminPhotoCropModal input[type=range]{width:100%;accent-color:#6d5dfc}
+
+/* Admin portal mobile usability improvements — worker portal unchanged */
+@media screen and (max-width: 700px){
+  body.admin-mode #mainApp{display:block!important;min-height:100dvh;padding-bottom:calc(100px + env(safe-area-inset-bottom))!important;overflow-x:hidden}
+  body.admin-mode #mainApp main{width:100%;max-width:none;margin:0;padding:10px 10px calc(24px + env(safe-area-inset-bottom))!important;min-width:0}
+  body.admin-mode #mainApp .top{position:sticky;top:0;z-index:35;margin:0 -10px 12px!important;padding:10px 12px!important;min-height:58px;align-items:center;flex-direction:row;gap:8px;border-radius:0 0 15px 15px}
+  body.admin-mode #mainApp .top h1{font-size:clamp(15px,4.4vw,20px)!important;line-height:1.15;margin:0}
+  body.admin-mode #mainApp .top .eyebrow{font-size:9px}
+  body.admin-mode #mainApp .top .hint{display:none}
+  body.admin-mode #mainApp .top .date-pill{font-size:10px;padding:6px 8px;white-space:nowrap}
+  body.admin-mode #mainApp .admin-top-controls{gap:4px;max-width:52%}
+  body.admin-mode #mainApp .admin-top-controls select{max-width:82px;min-width:0}
+  body.admin-mode #mainApp .cards{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px;margin-bottom:12px}
+  body.admin-mode #mainApp .card{min-width:0;padding:11px;border-radius:14px}
+  body.admin-mode #mainApp .metric{font-size:clamp(19px,5.5vw,25px);overflow-wrap:anywhere}
+  body.admin-mode #mainApp .panel{width:100%;min-width:0;margin-bottom:12px;padding:12px;border-radius:14px;overflow-x:auto;overscroll-behavior-x:contain}
+  body.admin-mode #mainApp .panel-head{align-items:flex-start;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+  body.admin-mode #mainApp .panel h2{font-size:16px;line-height:1.3}
+  body.admin-mode #mainApp .grid2{grid-template-columns:minmax(0,1fr)!important;gap:10px}
+  body.admin-mode #mainApp .formgrid{grid-template-columns:minmax(0,1fr)!important;gap:0}
+  body.admin-mode #mainApp .field{min-width:0}
+  body.admin-mode #mainApp input,body.admin-mode #mainApp select,body.admin-mode #mainApp textarea{max-width:100%;min-width:0;font-size:16px}
+  body.admin-mode #mainApp .toolbar{display:flex;flex-wrap:wrap;gap:7px;width:100%;align-items:stretch}
+  body.admin-mode #mainApp .toolbar>*{flex:1 1 135px;min-width:0;max-width:100%}
+  body.admin-mode #mainApp .toolbar button,body.admin-mode #mainApp .panel button{min-height:40px;white-space:normal}
+  body.admin-mode #mainApp table{width:100%;min-width:600px}
+  body.admin-mode #mainApp th{font-size:10px;padding:9px 7px}
+  body.admin-mode #mainApp td{font-size:12px;padding:10px 7px}
+  body.admin-mode #mainApp .actions{flex-wrap:wrap}
+  body.admin-mode #mainApp .admin-action-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  body.admin-mode #mainApp .admin-shortcuts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+  body.admin-mode #mainApp .admin-shortcuts button{min-width:0;white-space:normal}
+  body.admin-mode #mainApp .admin-bottom-nav{height:calc(72px + env(safe-area-inset-bottom))!important;padding:4px 4px calc(4px + env(safe-area-inset-bottom))!important;grid-template-columns:repeat(4,minmax(0,1fr))!important}
+  body.admin-mode #mainApp .admin-bottom-nav button{font-size:10px!important;line-height:1.15;overflow:hidden;min-width:0}
+  body.admin-mode #mainApp .admin-bottom-nav button i{font-size:24px!important}
+  body.admin-mode #mainApp .admin-bottom-nav button b{font-size:10px;white-space:nowrap}
+  body.admin-mode #mainApp .sidebar{width:min(285px,84vw);padding:22px 15px;gap:18px}
+  body.admin-mode #mainApp .sidebar .nav{display:grid;overflow-y:auto;max-height:calc(100dvh - 130px)}
+  body.admin-mode #mainApp .sidebar .nav button{font-size:14px;padding:12px}
+  body.admin-mode #mainApp .sidebar .nav .ico{display:inline-grid}
+  body.admin-mode #mainApp .admin-hero{grid-template-columns:minmax(0,1fr) 28%;min-height:125px}
+  body.admin-mode #mainApp .admin-hero-copy{min-width:0;padding:11px}
+  body.admin-mode #mainApp .admin-hero-scene{min-height:125px}
+  body.admin-mode #mainApp .modal{width:100%;max-height:88dvh;padding:16px}
+}
+@media screen and (max-width:380px){
+  body.admin-mode #mainApp .top h1{font-size:14px!important}
+  body.admin-mode #mainApp .top .date-pill{display:none}
+  body.admin-mode #mainApp .admin-action-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  body.admin-mode #mainApp .cards{gap:6px}
+  body.admin-mode #mainApp .card{padding:9px}
+  body.admin-mode #mainApp .admin-bottom-nav button i{font-size:21px!important}
+}
+
 </style>
 </head>
 <body>
@@ -382,7 +441,14 @@ function changeWorkerLanguage(code){if(!WORKER_TEXT[code])code='en';localStorage
 function workerPhotoUrl(id){return id?SUPABASE_URL+'/storage/v1/object/public/worker-photos/'+encodeURIComponent(id)+'/profile.jpg?v='+Date.now():'';}
 function renderAdminPhotoManager(){const sel=$('adminPhotoWorker');if(!sel)return;const prev=sel.value;sel.innerHTML='<option value="">Select Worker</option>'+((db?.workers||[]).filter(w=>!w.closed&&!w.deleted).map(w=>`<option value="${esc(w.id)}">SL ${esc(w.slNo||'—')} — ${esc(w.name||'Worker')}</option>`).join(''));if((db?.workers||[]).some(w=>String(w.id)===String(prev)))sel.value=prev;adminPhotoWorkerChanged();}
 function adminPhotoWorkerChanged(){const id=$('adminPhotoWorker')?.value;const w=(db?.workers||[]).find(x=>String(x.id)===String(id));const img=$('adminWorkerPhotoPreview');if(img)img.src=w?workerPhotoUrl(w.id):'';const msg=$('adminWorkerPhotoMsg');if(msg)msg.textContent=w?`Selected: ${w.name||'Worker'} · SL ${w.slNo||'—'}`:'Pehle worker select karein.';}
-async function uploadAdminWorkerPhoto(input){const file=input?.files?.[0],msg=$('adminWorkerPhotoMsg'),id=$('adminPhotoWorker')?.value,w=(db?.workers||[]).find(x=>String(x.id)===String(id));if(!file)return;if(!isAdmin||!adminUnlocked){if(msg)msg.textContent='Admin Panel unlock karein.';input.value='';return}if(!w?.id){if(msg)msg.textContent='Pehle worker select karein.';input.value='';return}if(!['image/jpeg','image/png','image/webp'].includes(file.type)){if(msg)msg.textContent='JPG, PNG ya WEBP photo select karein.';input.value='';return}if(file.size>3*1024*1024){if(msg)msg.textContent='Photo 3 MB se chhoti honi chahiye.';input.value='';return}if(msg)msg.textContent='Photo upload ho rahi hai…';try{const bitmap=await createImageBitmap(file),canvas=document.createElement('canvas'),scale=Math.min(1,900/Math.max(bitmap.width,bitmap.height));canvas.width=Math.round(bitmap.width*scale);canvas.height=Math.round(bitmap.height*scale);canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height);const jpg=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.82));const {error}=await sb.storage.from('worker-photos').upload(String(w.id)+'/profile.jpg',jpg,{contentType:'image/jpeg',upsert:true});if(error)throw error;const url=workerPhotoUrl(w.id);const preview=$('adminWorkerPhotoPreview');if(preview)preview.src=url;if(workerPortalData?.worker?.id===w.id){const home=$('wpHomePhoto');if(home)home.src=url;}if(msg)msg.textContent=`${w.name||'Worker'} ki profile photo successfully set ho gayi.`;input.value='';}catch(e){if(msg)msg.textContent='Upload error: '+(e.message||e);}}
+let adminCropImage=null,adminCropWorker=null,adminCropRotation=0,adminCropZoom=1,adminCropInput=null;
+function openAdminPhotoCrop(file,w,input){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>{const img=new Image();img.onload=()=>{adminCropImage=img;adminCropWorker=w;adminCropInput=input;adminCropRotation=0;adminCropZoom=1;const z=$('adminPhotoCropZoom');if(z)z.value='1';$('adminPhotoCropModal').style.display='flex';drawAdminPhotoCrop();resolve();};img.onerror=reject;img.src=reader.result;};reader.onerror=reject;reader.readAsDataURL(file);});}
+function drawAdminPhotoCrop(){const c=$('adminPhotoCropCanvas');if(!c||!adminCropImage)return;const ctx=c.getContext('2d'),size=320; c.width=size;c.height=size;ctx.clearRect(0,0,size,size);ctx.save();ctx.translate(size/2,size/2);ctx.rotate(adminCropRotation*Math.PI/180);const iw=adminCropImage.width,ih=adminCropImage.height;let base=Math.max(size/iw,size/ih)*adminCropZoom;ctx.drawImage(adminCropImage,-iw*base/2,-ih*base/2,iw*base,ih*base);ctx.restore();}
+function changeAdminCropZoom(v){adminCropZoom=Number(v)||1;drawAdminPhotoCrop();}
+function rotateAdminCrop(){adminCropRotation=(adminCropRotation+90)%360;drawAdminPhotoCrop();}
+function closeAdminPhotoCrop(){const m=$('adminPhotoCropModal');if(m)m.style.display='none';adminCropImage=null;if(adminCropInput)adminCropInput.value='';}
+async function saveAdminPhotoCrop(){const msg=$('adminWorkerPhotoMsg'),w=adminCropWorker;if(!adminCropImage||!w)return;try{const c=document.createElement('canvas');c.width=512;c.height=512;const ctx=c.getContext('2d');ctx.translate(256,256);ctx.rotate(adminCropRotation*Math.PI/180);const scale=Math.max(512/adminCropImage.width,512/adminCropImage.height)*adminCropZoom;ctx.drawImage(adminCropImage,-adminCropImage.width*scale/2,-adminCropImage.height*scale/2,adminCropImage.width*scale,adminCropImage.height*scale);const jpg=await new Promise(r=>c.toBlob(r,'image/jpeg',.88));if(msg)msg.textContent='Photo upload ho rahi hai…';const {error}=await sb.storage.from('worker-photos').upload(String(w.id)+'/profile.jpg',jpg,{contentType:'image/jpeg',upsert:true});if(error)throw error;const url=workerPhotoUrl(w.id);const preview=$('adminWorkerPhotoPreview');if(preview)preview.src=url;if(workerPortalData?.worker?.id===w.id){const home=$('wpHomePhoto');if(home)home.src=url;}if(msg)msg.textContent=`${w.name||'Worker'} ki profile photo successfully set ho gayi.`;closeAdminPhotoCrop();}catch(e){if(msg)msg.textContent='Upload error: '+(e.message||e);}}
+async function uploadAdminWorkerPhoto(input){const file=input?.files?.[0],msg=$('adminWorkerPhotoMsg'),id=$('adminPhotoWorker')?.value,w=(db?.workers||[]).find(x=>String(x.id)===String(id));if(!file)return;if(!isAdmin||!adminUnlocked){if(msg)msg.textContent='Admin Panel unlock karein.';input.value='';return}if(!w?.id){if(msg)msg.textContent='Pehle worker select karein.';input.value='';return}if(!['image/jpeg','image/png','image/webp'].includes(file.type)){if(msg)msg.textContent='JPG, PNG ya WEBP photo select karein.';input.value='';return}if(file.size>3*1024*1024){if(msg)msg.textContent='Photo 3 MB se chhoti honi chahiye.';input.value='';return}try{await openAdminPhotoCrop(file,w,input);}catch(e){if(msg)msg.textContent='Photo open nahi hui: '+(e.message||e);input.value='';}}
 async function uploadWorkerPhoto(input){const file=input?.files?.[0],msg=$('wpPhotoMessage'),w=workerPortalData?.worker;if(!file||!w?.id)return;if(!['image/jpeg','image/png','image/webp'].includes(file.type)){msg.textContent='JPG, PNG ya WEBP photo select karein.';input.value='';return}if(file.size>3*1024*1024){msg.textContent='Photo 3 MB se chhoti honi chahiye.';input.value='';return}msg.textContent='Photo upload ho rahi hai…';try{const blob=await createImageBitmap(file);const canvas=document.createElement('canvas');const scale=Math.min(1,900/Math.max(blob.width,blob.height));canvas.width=Math.round(blob.width*scale);canvas.height=Math.round(blob.height*scale);canvas.getContext('2d').drawImage(blob,0,0,canvas.width,canvas.height);const jpg=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.82));const path=w.id+'/profile.jpg';const {error}=await sb.storage.from('worker-photos').upload(path,jpg,{contentType:'image/jpeg',upsert:true});if(error)throw error;const url=workerPhotoUrl(w.id);const img=$('wpPhotoPreview');if(img)img.src=url;msg.textContent='Photo upload ho gayi. Admin Panel aur PDF mein bhi dikhegi.';input.value='';}catch(e){msg.textContent='Upload error: '+(e.message||e);}}
 function toggleWorkerMenu(){const panel=$('workerMenuPanel'),btn=$('workerMenuToggle');if(!panel||!btn)return;const open=panel.style.display!=='flex';panel.style.display=open?'flex':'none';btn.setAttribute('aria-expanded',String(open));}
 // Close the worker menu and notification dropdown when the user taps anywhere outside the header/menu area.
@@ -526,7 +592,6 @@ function renderAdmin(){
  if(!adminUnlocked)return;
  db.dailyApprovals=db.dailyApprovals||{};
  const dates=Object.keys(db.attendance||{}).sort((a,b)=>b.localeCompare(a));
- const approvalWorkers=(db.workers||[]).filter(w=>Object.keys(db.attendance||{}).some(d=>db.attendance[d]?.[w.id]!==undefined)).sort((a,b)=>{const sa=parseInt(String(a.slNo||'').replace(/\D/g,''),10);const sb=parseInt(String(b.slNo||'').replace(/\D/g,''),10);const na=Number.isFinite(sa)?sa:Number.MAX_SAFE_INTEGER;const nb=Number.isFinite(sb)?sb:Number.MAX_SAFE_INTEGER;return na-nb||String(a.name||'').localeCompare(String(b.name||''));});
  const sig=localStorage.getItem(SIGN_KEY);
  $('adminContent').innerHTML=`<div class="notice">Admin Panel. Har din ka approval alag hai. Approved date ke PDF par hi signature dikhega.</div>${isOwnerAdmin?`<div class="panel" style="padding:14px"><h3 style="margin-top:0">Admin Add / Remove</h3><div class="formgrid"><div class="field"><label>New Admin Email</label><input id="newAdminEmail" type="email" placeholder="admin@example.com"></div><div class="field"><label>Temporary Password (minimum 8 characters)</label><input id="newAdminPassword" type="password" placeholder="Set login password"></div></div><button class="btn-primary btn-small" onclick="manageAdminAction('add')">Add Admin</button><div class="hint" id="adminManageMsg" style="margin-top:9px">Sirf Owner Admin naye Admin add ya remove kar sakta hai.</div><div id="adminUsersList" class="hint" style="margin-top:12px">Admin list loading…</div></div>`:''}<div class="panel" style="padding:14px"><h3 style="margin-top:0">Create Worker Mobile Login</h3><div class="field"><label>Registered worker mobile number</label><input id="newWorkerPhone" type="tel" inputmode="numeric" maxlength="10" placeholder="10-digit mobile number"></div><div class="field"><label>Worker PIN (6 digits)</label><input id="newWorkerPin" type="password" inputmode="numeric" maxlength="6" placeholder="Set 6-digit PIN"></div><button class="btn-primary btn-small" onclick="createLoginUser()">Create Worker Login</button><div class="hint" id="createUserMsg">Pehle Labour / Workers mein mobile number register aur save karein. Admin worker login bana sakta hai.</div></div>
  <div class="panel" style="padding:14px"><h3 style="margin-top:0">Forgot Worker PIN / Reset PIN</h3>
@@ -553,7 +618,7 @@ function renderAdmin(){
  <div class="notice" id="adminWorkerPhotoMsg">Admin yahan se kisi bhi worker ki profile photo set kar sakta hai.</div></div>
 
  <h3 style="font-size:15px;margin-top:24px">Daily attendance approvals</h3>
-  ${approvalWorkers.length?approvalWorkers.map(w=>{const workerDates=dates.filter(d=>db.attendance[d]?.[w.id]!==undefined);const months=[...new Set(workerDates.map(d=>d.slice(0,7)))].sort((a,b)=>b.localeCompare(a));const monthHtml=months.map(m=>{const md=workerDates.filter(d=>d.slice(0,7)===m).sort((a,b)=>a.localeCompare(b));const statuses=md.map(d=>db.workerApprovals?.[d]?.[w.id]||'pending');const allApproved=statuses.length>0&&statuses.every(x=>x==='approved');const anyRejected=statuses.includes('rejected');const label=allApproved?'Approved':anyRejected?'Rejected':'Pending';const rows=md.map(d=>{const st=db.workerApprovals?.[d]?.[w.id]||'pending';const val=attLabel(db.attendance[d][w.id]);const reason=(db.dailyApprovals?.[d]?.reason||'');return `<div style="padding:10px 0;border-bottom:1px solid #edf0f5"><div class="summaryline" style="align-items:flex-start"><span><b>${d}</b><div class="hint">Hazri: ${esc(val)} · <b>${st==='approved'?'Approved':st==='rejected'?'Rejected':'Pending'}</b>${st==='rejected'&&reason?' · '+esc(reason):''}</div></span><div class="toolbar" style="gap:6px;justify-content:flex-end"><button class="btn-small" style="background:${st==='approved'?'#16a34a':'#fff2c6'};color:${st==='approved'?'#fff':'#8a5a00'};border:1px solid ${st==='approved'?'#16a34a':'#f0d58a'}" aria-label="${st==='approved'?'Approved':'Pending approval'}" onclick="approveWorkerDay('${d}','${esc(w.id)}')">✓ ${st==='approved'?'Approved':'Approve'}</button><button class="btn-small" style="background:${st==='rejected'?'#dc2626':'#fff0f1'};color:${st==='rejected'?'#fff':'#b72f40'};border:1px solid ${st==='rejected'?'#dc2626':'#f3cbd0'}" onclick="rejectWorkerDay('${d}','${esc(w.id)}')">✕ ${st==='rejected'?'Rejected':'Reject'}</button></div></div></div>`}).join('');return `<div style="border-top:1px solid #e5eaf1;padding-top:10px;margin-top:10px"><div class="summaryline"><b>${m}</b><span class="badge ${allApproved?'present':anyRejected?'absent':'half'}">${label} · ${md.length} days</span></div>${rows}</div>`}).join('');return `<div class="panel" style="padding:0;margin:12px 0;border:1px solid #dbe3ef;border-left:4px solid #c8952e;border-radius:12px;background:#fff;overflow:hidden"><button type="button" onclick="toggleWorkerApprovalDetails('${esc(w.id)}')" style="width:100%;display:flex;align-items:center;gap:12px;padding:14px;border:0;background:#fff;text-align:left;cursor:pointer;color:#102b50"><img src="${workerPhotoUrl(w.id)}" onerror="this.style.display='none'" alt="Worker photo" style="width:64px;height:64px;object-fit:cover;border-radius:50%;border:1px solid #d8deea;flex-shrink:0"><span style="display:block;flex:1;min-width:0"><b style="font-size:17px;display:block">${esc(w.name||'Worker')}</b><span class="hint" style="display:block;margin-top:4px">Work: ${esc(w.role||'—')}</span><span class="hint" style="display:block">SL: ${esc(w.slNo||'—')} · Mobile: ${esc(w.phone||'—')}</span></span><b aria-hidden="true" style="font-size:20px">⌄</b></button><div id="approvalDetails_${esc(w.id)}" style="display:none;padding:0 14px 14px"><div class="hint" style="margin:0 0 8px">Monthly attendance approval — ${workerDates.length} days</div>${monthHtml}</div></div>`}).join(''):'<div class="empty">No saved attendance days yet. Save attendance first.</div>'}
+  ${db.workers.filter(w=>Object.keys(db.attendance||{}).some(d=>db.attendance[d]?.[w.id]!==undefined)).length?db.workers.filter(w=>Object.keys(db.attendance||{}).some(d=>db.attendance[d]?.[w.id]!==undefined)).map(w=>{const workerDates=dates.filter(d=>db.attendance[d]?.[w.id]!==undefined);const months=[...new Set(workerDates.map(d=>d.slice(0,7)))].sort((a,b)=>b.localeCompare(a));const monthHtml=months.map(m=>{const md=workerDates.filter(d=>d.slice(0,7)===m).sort((a,b)=>a.localeCompare(b));const statuses=md.map(d=>db.workerApprovals?.[d]?.[w.id]||'pending');const allApproved=statuses.length>0&&statuses.every(x=>x==='approved');const anyRejected=statuses.includes('rejected');const label=allApproved?'Approved':anyRejected?'Rejected':'Pending';const rows=md.map(d=>{const st=db.workerApprovals?.[d]?.[w.id]||'pending';const val=attLabel(db.attendance[d][w.id]);const reason=(db.dailyApprovals?.[d]?.reason||'');return `<div style="padding:10px 0;border-bottom:1px solid #edf0f5"><div class="summaryline" style="align-items:flex-start"><span><b>${d}</b><div class="hint">Hazri: ${esc(val)} · <b>${st==='approved'?'Approved':st==='rejected'?'Rejected':'Pending'}</b>${st==='rejected'&&reason?' · '+esc(reason):''}</div></span><div class="toolbar" style="gap:6px;justify-content:flex-end"><button class="btn-small" style="background:${st==='approved'?'#16a34a':'#fff2c6'};color:${st==='approved'?'#fff':'#8a5a00'};border:1px solid ${st==='approved'?'#16a34a':'#f0d58a'}" aria-label="${st==='approved'?'Approved':'Pending approval'}" onclick="approveWorkerDay('${d}','${esc(w.id)}')">✓ ${st==='approved'?'Approved':'Approve'}</button><button class="btn-small" style="background:${st==='rejected'?'#dc2626':'#fff0f1'};color:${st==='rejected'?'#fff':'#b72f40'};border:1px solid ${st==='rejected'?'#dc2626':'#f3cbd0'}" onclick="rejectWorkerDay('${d}','${esc(w.id)}')">✕ ${st==='rejected'?'Rejected':'Reject'}</button></div></div></div>`}).join('');return `<div style="border-top:1px solid #e5eaf1;padding-top:10px;margin-top:10px"><div class="summaryline"><b>${m}</b><span class="badge ${allApproved?'present':anyRejected?'absent':'half'}">${label} · ${md.length} days</span></div>${rows}</div>`}).join('');return `<div class="panel" style="padding:0;margin:12px 0;border:1px solid #dbe3ef;border-left:4px solid #c8952e;border-radius:12px;background:#fff;overflow:hidden"><button type="button" onclick="toggleWorkerApprovalDetails('${esc(w.id)}')" style="width:100%;display:flex;align-items:center;gap:12px;padding:14px;border:0;background:#fff;text-align:left;cursor:pointer;color:#102b50"><img src="${workerPhotoUrl(w.id)}" onerror="this.style.display='none'" alt="Worker photo" style="width:64px;height:64px;object-fit:cover;border-radius:50%;border:1px solid #d8deea;flex-shrink:0"><span style="display:block;flex:1;min-width:0"><b style="font-size:17px;display:block">${esc(w.name||'Worker')}</b><span class="hint" style="display:block;margin-top:4px">Work: ${esc(w.role||'—')}</span><span class="hint" style="display:block">SL: ${esc(w.slNo||'—')} · Mobile: ${esc(w.phone||'—')}</span></span><b aria-hidden="true" style="font-size:20px">⌄</b></button><div id="approvalDetails_${esc(w.id)}" style="display:none;padding:0 14px 14px"><div class="hint" style="margin:0 0 8px">Monthly attendance approval — ${workerDates.length} days</div>${monthHtml}</div></div>`}).join(''):'<div class="empty">No saved attendance days yet. Save attendance first.</div>'}
  `;
  renderWorkerLoginManager();
  renderAdminPhotoManager();
@@ -941,5 +1006,20 @@ if ('serviceWorker' in navigator) {
   observer.observe(document.documentElement,{childList:true,subtree:true});
 })();
 </script>
-</body>
+
+<div id="adminPhotoCropModal" role="dialog" aria-modal="true" aria-label="Crop profile photo">
+ <div class="crop-box">
+  <h3 style="margin:2px 0 6px">Crop Profile Photo</h3>
+  <div class="hint">Photo ko adjust karein, phir Save Crop dabayein.</div>
+  <canvas id="adminPhotoCropCanvas" width="320" height="320"></canvas>
+  <label for="adminPhotoCropZoom"><b>Zoom</b></label>
+  <input id="adminPhotoCropZoom" type="range" min="1" max="3" step=".05" value="1" oninput="changeAdminCropZoom(this.value)">
+  <div style="display:flex;gap:8px;margin-top:14px">
+   <button type="button" class="btn-secondary" style="flex:1" onclick="rotateAdminCrop()">↻ Rotate</button>
+   <button type="button" class="btn-secondary" style="flex:1" onclick="closeAdminPhotoCrop()">Cancel</button>
+   <button type="button" class="btn-primary" style="flex:1" onclick="saveAdminPhotoCrop()">Save Crop</button>
+  </div>
+ </div>
+</div>
+\n</body>
 </html>
