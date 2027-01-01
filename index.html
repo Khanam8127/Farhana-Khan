@@ -675,9 +675,12 @@ async function saveAttendance(){
     const nextAttendance={...previousAttendance};
     const nextOvertime={...previousOvertime};
     const defaultIds=[];
+    const changedIds=[];
 
     // Apply changes only to active workers shown on screen. Closed workers' old history stays untouched.
     activeWorkers.forEach(w=>{
+      const oldAttendance=String(previousAttendance[w.id]??'').trim();
+      const oldOvertime=String(previousOvertime[w.id]??'0').trim()||'0';
       const value=String(draftAttendance?.[w.id]??'').trim();
       if(value){
         nextAttendance[w.id]=value;
@@ -689,6 +692,9 @@ async function saveAttendance(){
         delete nextOvertime[w.id];
         if(Object.prototype.hasOwnProperty.call(previousAttendance,w.id)||Object.prototype.hasOwnProperty.call(previousOvertime,w.id))defaultIds.push(w.id);
       }
+      const newAttendance=String(nextAttendance[w.id]??'').trim();
+      const newOvertime=String(nextOvertime[w.id]??'0').trim()||'0';
+      if(oldAttendance!==newAttendance||oldOvertime!==newOvertime)changedIds.push(w.id);
     });
 
     db.attendance=db.attendance||{};
@@ -701,12 +707,12 @@ async function saveAttendance(){
     const cloudSaved=await saveCloud();
     if(!cloudSaved)throw new Error('Attendance cloud mein save nahi hui. Cloud Status ka error check karein.');
 
-    // Reset approval state for this date directly. The RPC resubmit_daily_attendance
-    // is not installed in this Supabase project, so do not call a missing function.
-    // Removing the date's approval rows makes every remaining attendance pending again;
-    // workers set to Default also lose their approval row.
-    const {error:approvalDeleteError}=await sb.from('daily_approvals').delete().eq('work_date',date);
-    if(approvalDeleteError)throw new Error('Attendance save hui, lekin approval reset nahi hua: '+approvalDeleteError.message);
+    // Reset approval only for workers whose attendance or overtime actually changed.
+    // Other workers' approvals for this date remain intact.
+    if(changedIds.length){
+      const {error:approvalDeleteError}=await sb.from('daily_approvals').delete().eq('work_date',date).in('worker_id',changedIds);
+      if(approvalDeleteError)throw new Error('Attendance save hui, lekin changed worker ka approval reset nahi hua: '+approvalDeleteError.message);
+    }
     await loadDailyApprovals();
     renderAll();
     alert(defaultIds.length
