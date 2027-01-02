@@ -262,6 +262,36 @@ body:not(.worker-mode):not(.admin-mode) #workerPortal .worker-bottom-nav{display
 }
 
 </style>
+<style>
+
+@media print {
+  @page { size: A4 portrait; margin: 9mm; }
+  html, body { width: 100% !important; height: auto !important; margin: 0 !important; padding: 0 !important; overflow: visible !important; }
+  body.print-reports .app { display: block !important; width: 100% !important; }
+  body.print-reports .sidebar,
+  body.print-reports .no-print,
+  body.print-reports button { display: none !important; }
+  body.print-reports main { display: block !important; width: 100% !important; max-width: none !important; margin: 0 !important; padding: 0 !important; overflow: visible !important; }
+  body.print-reports .section { display: none !important; }
+  body.print-reports #reports { display: block !important; width: 100% !important; margin: 0 !important; padding: 0 !important; }
+  body.print-reports #reportContent { display: block !important; width: 100% !important; max-height: none !important; height: auto !important; overflow: visible !important; }
+  body.print-reports #reportContent .panel,
+  body.print-reports #reportContent .card { box-shadow: none !important; }
+  body.print-reports #reportContent .panel { height: auto !important; max-height: none !important; overflow: visible !important; break-inside: auto !important; page-break-inside: auto !important; }
+  body.print-reports #reportContent table { display: table !important; width: 100% !important; min-width: 0 !important; table-layout: auto !important; border-collapse: collapse !important; overflow: visible !important; }
+  body.print-reports #reportContent thead { display: table-header-group !important; }
+  body.print-reports #reportContent tfoot { display: table-footer-group !important; }
+  body.print-reports #reportContent tr { break-inside: avoid !important; page-break-inside: avoid !important; }
+  body.print-reports #reportContent th,
+  body.print-reports #reportContent td { padding: 5px 4px !important; font-size: 9px !important; line-height: 1.25 !important; white-space: normal !important; overflow: visible !important; }
+  body.print-reports #reportContent td:nth-child(2) { white-space: nowrap !important; font-weight: 700 !important; }
+  body.print-reports #reportContent h3 { break-after: avoid !important; page-break-after: avoid !important; }
+  body.print-reports #reportContent .cards { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 5px !important; }
+  body.print-reports #reportContent .card { padding: 7px !important; break-inside: avoid !important; page-break-inside: avoid !important; }
+  body.print-reports #reportContent .metric { font-size: 15px !important; }
+}
+
+</style>
 </head>
 <body>
 <div id="authGate" style="min-height:100vh;display:grid;place-items:center;padding:20px;background:#f3f5f9"><div id="authLoading" style="background:white;padding:28px 34px;border-radius:18px;width:min(360px,100%);box-shadow:0 12px 35px #16223712;text-align:center"><div style="font-size:30px;margin-bottom:10px">⏳</div><h2 style="margin:0 0 8px">Farhana Khan</h2><p style="margin:0;color:#64748b;font-weight:600">Loading......</p></div><div id="authLoginBox" style="display:none;background:white;padding:26px;border-radius:18px;width:min(420px,100%);box-shadow:0 12px 35px #16223712"><h2 style="margin-top:0">Farhana Khan</h2><p>Labour Management — Secure Login</p><div class="field"><label>Admin Email / Worker Mobile Number</label><input id="authEmail" type="text" inputmode="text" autocomplete="username" placeholder="Admin email ya worker mobile number"></div><div class="field"><label>Password / 6-digit Worker PIN</label><input id="authPassword" type="password" inputmode="numeric" autocomplete="current-password" placeholder="Password ya 6-digit PIN"></div><button class="btn-primary" style="width:100%" onclick="loginApp()">Login</button><p id="authMessage" class="hint" style="margin-top:12px">Sirf Admin ke banaye hue accounts login kar sakte hain.</p></div></div>
@@ -340,7 +370,7 @@ body:not(.worker-mode):not(.admin-mode) #workerPortal .worker-bottom-nav{display
 
   <section class="section" id="reports">
     <div class="panel">
-      <div class="panel-head"><div><h2>All reports</h2><div class="hint">Attendance and expense summary for your selected period.</div></div><div class="toolbar no-print"><button class="btn-light btn-small" onclick="exportCSV()">Export CSV</button><button class="btn-dark btn-small" onclick="window.print()">Print report</button></div></div>
+      <div class="panel-head"><div><h2>All reports</h2><div class="hint">Attendance and expense summary for your selected period.</div></div><div class="toolbar no-print"><button class="btn-light btn-small" onclick="exportCSV()">Export CSV</button><button class="btn-dark btn-small" onclick="printReports()">Print report</button></div></div>
       <div class="toolbar" style="margin-bottom:15px"><label class="hint">From <input type="date" id="repFrom"></label><label class="hint">To <input type="date" id="repTo"></label><button class="btn-primary btn-small" onclick="renderReports()">Generate report</button></div>
       <div id="reportContent"></div>
     </div>
@@ -812,6 +842,15 @@ function renderDashboard(){const d=today(),month=d.slice(0,7),rawAtt=db.attendan
 const rows=db.workers.filter(isWorkerActive).map(w=>{const s=att[w.id]??'not marked';return `<div class="summaryline"><span>${esc(w.name)}</span><span class="badge ${attUnits(s)===0?'absent':attUnits(s)<1?'half':'present'}">${s==='not marked'?'Not marked':attLabel(s)}</span></div>`}).join('');$('dashAttendance').innerHTML=`<div class="hint" style="margin-bottom:8px">${esc(dateWithWeekday(d))}</div>`+(rows||'<div class="empty">No workers added yet.</div>');
 const recent=[...db.expenses].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5);$('dashKharchi').innerHTML=recent.length?recent.map(x=>`<div class="summaryline"><span>${esc(worker(x.workerId)?.name||'Worker')}<div class="hint">${esc(dateWithWeekday(x.date))} · ${esc(x.type)}</div></span><b>${money(x.amount)}</b></div>`).join(''):'<div class="empty">No expenses recorded yet.</div>'}
 function getReportData(){const from=$('repFrom').value,to=$('repTo').value;const expenses=db.expenses.filter(x=>(!from||x.date>=from)&&(!to||x.date<=to));const days=Object.entries(db.attendance).filter(([d])=>(!from||d>=from)&&(!to||d<=to)).map(([d,a])=>[d,Object.fromEntries(Object.entries(a).filter(([id])=>isAttendanceApproved(d,id)))]).filter(([d,a])=>Object.keys(a).length>0);return {expenses,days}}
+function printReports(){
+  renderReports();
+  const oldTitle=document.title;
+  document.body.classList.add('print-reports');
+  const cleanup=()=>{document.body.classList.remove('print-reports');document.title=oldTitle;window.removeEventListener('afterprint',cleanup)};
+  window.addEventListener('afterprint',cleanup);
+  window.print();
+  setTimeout(cleanup,4000);
+}
 function renderReports(){const {expenses,days}=getReportData(),total=expenses.reduce((s,x)=>s+Number(x.amount||0),0),byWorker=db.workers.slice().sort((a,b)=>compareWorkerSL(a,b)).map(w=>{let full=0,half=0,abs=0,units=0,overtime=0;days.forEach(([d,a])=>{const v=a[w.id];if(v!==undefined){const u=attUnits(v);units+=u;if(u===0)abs++;else if(u===.5)half++;else if(u>=1)full++;overtime+=overtimeHours(db.overtime?.[d]?.[w.id])}});const paid=expenses.filter(x=>x.workerId===w.id).reduce((s,x)=>s+Number(x.amount||0),0);return {w,full,half,abs,units,overtime,paid}}),totalHazri=byWorker.reduce((s,x)=>s+x.units,0),totalOvertime=byWorker.reduce((s,x)=>s+x.overtime,0),totalAbsent=byWorker.reduce((s,x)=>s+x.abs,0);$('reportContent').innerHTML=`<div class="cards"><div class="card"><div class="hint">Total kharchi</div><div class="metric">${money(total)}</div></div><div class="card"><div class="hint">Total Hazri</div><div class="metric">${totalHazri.toLocaleString('en-IN')}</div></div><div class="card"><div class="hint">Total Overtime (Hours)</div><div class="metric">${totalOvertime.toLocaleString('en-IN')}</div></div><div class="card"><div class="hint">Total Absent</div><div class="metric">${totalAbsent.toLocaleString('en-IN')}</div></div><div class="card"><div class="hint">Attendance days recorded</div><div class="metric">${days.length}</div></div><div class="card"><div class="hint">Workers</div><div class="metric">${db.workers.length}</div></div><div class="card"><div class="hint">Expense entries</div><div class="metric">${expenses.length}</div></div></div><h3 style="font-size:15px">Worker-wise summary</h3>${byWorker.length?`<table><thead><tr><th>SL No.</th><th>Worker</th><th>Full days</th><th>Half days</th><th>Absent</th><th>Total Hazri</th><th>Overtime (Hours)</th><th>Kharchi paid</th></tr></thead><tbody>${byWorker.map(x=>`<tr><td>${esc(x.w.slNo||'—')}</td><td><b>${esc(x.w.name)}</b></td><td>${x.full}</td><td>${x.half}</td><td>${x.abs}</td><td>${x.units.toLocaleString('en-IN')}</td><td>${x.overtime.toLocaleString('en-IN')}</td><td>${money(x.paid)}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">No workers available.</div>'}<h3 style="font-size:15px;margin-top:24px">Expense breakdown</h3>${['Daily wage','Advance','Overtime','Other'].map(t=>{const v=expenses.filter(x=>x.type===t).reduce((s,x)=>s+Number(x.amount||0),0);return `<div class="summaryline"><span>${t}</span><b>${money(v)}</b></div>`}).join('')}`}
 function salaryRows(){
   const month=$('salaryMonth').value||today().slice(0,7);
